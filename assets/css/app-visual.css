@@ -1,5 +1,47 @@
-/* ===== PHASE 7A: TYPE, COLOR, AND SURFACES ===== */
-/* CONTENTS: 01 Typography, 02 Surfaces, 03 Controls, 04 Status */
+
+
+/* ===== 00 SELF-HOSTED FONTS ===== */
+/* Local WOFF2 files replace the remote Google Fonts request. */
+@font-face {
+  font-family: "DM Sans";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("../fonts/dm-sans-v17-latin-regular.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "DM Sans";
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("../fonts/dm-sans-v17-latin-500.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "DM Sans";
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("../fonts/dm-sans-v17-latin-700.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Fraunces";
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url("../fonts/fraunces-v38-latin-600.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Fraunces";
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("../fonts/fraunces-v38-latin-700.woff2") format("woff2");
+}
+
 
 /* ===== 01 TYPOGRAPHY ===== */
 /* Shared application regions use a calmer reading rhythm. */
@@ -280,4 +322,30 @@
 .app-sale-panel-heading {
   margin-bottom: var(--app-space-3);
   padding-bottom: var(--app-space-3);
+}
+
+
+/* ===== 06 HOME PAGE ===== */
+/* The greeting gets the display face the other page titles use. */
+.app-home-page h1 {
+  font-family: "Fraunces", Georgia, serif;
+  font-size: 2.25rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+  margin-bottom: var(--app-space-3);
+}
+
+.app-home-page .app-page-intro {
+  max-width: 36rem;
+}
+
+/* Actions sit on one row and wrap on narrow screens. */
+.app-home-page .app-btn-primary {
+  align-items: center;
+  display: inline-flex;
+  justify-content: center;
+  margin-right: var(--app-space-3);
+  margin-top: var(--app-space-4);
+  min-height: 44px;
 }

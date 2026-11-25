@@ -26,10 +26,7 @@ $current_path = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?: '/';
     <meta name="theme-color" content="#f3f4ed">
     <title><?= e($page_title) ?> · KapetBahay</title>
     <script src="https://cdn.tailwindcss.com"></script>
-    <script src="https://unpkg.com/lucide@0.468.0"></script>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&display=swap" rel="stylesheet">
+    <script src="<?= e(BASE_URL) ?>/assets/vendor/lucide-0.468.0.min.js"></script>
     <link href="<?= e(BASE_URL) ?>/assets/css/<?= e($theme) ?>.css" rel="stylesheet">
     <link href="<?= e(BASE_URL) ?>/assets/css/app.css" rel="stylesheet">
     <link href="<?= e(BASE_URL) ?>/assets/css/app-visual.css" rel="stylesheet">
