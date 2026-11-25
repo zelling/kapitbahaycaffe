@@ -25,7 +25,6 @@ $current_path = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?: '/';
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#f3f4ed">
     <title><?= e($page_title) ?> · KapetBahay</title>
-    <script src="https://cdn.tailwindcss.com"></script>
     <script src="<?= e(BASE_URL) ?>/assets/vendor/lucide-0.468.0.min.js"></script>
     <link href="<?= e(BASE_URL) ?>/assets/css/<?= e($theme) ?>.css" rel="stylesheet">
     <link href="<?= e(BASE_URL) ?>/assets/css/app.css" rel="stylesheet">
