@@ -32,6 +32,7 @@ $current_path = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?: '/';
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&display=swap" rel="stylesheet">
     <link href="<?= e(BASE_URL) ?>/assets/css/<?= e($theme) ?>.css" rel="stylesheet">
     <link href="<?= e(BASE_URL) ?>/assets/css/app.css" rel="stylesheet">
+    <link href="<?= e(BASE_URL) ?>/assets/css/app-visual.css" rel="stylesheet">
 </head>
 <body>
 <?php if ($viewer !== null): ?>

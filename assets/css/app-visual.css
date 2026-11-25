@@ -1,0 +1,283 @@
+/* ===== PHASE 7A: TYPE, COLOR, AND SURFACES ===== */
+/* CONTENTS: 01 Typography, 02 Surfaces, 03 Controls, 04 Status */
+
+/* ===== 01 TYPOGRAPHY ===== */
+/* Shared application regions use a calmer reading rhythm. */
+.app-page-shell,
+.app-owner-page,
+.app-dashboard-page,
+.app-id-page,
+.app-id-flow-page,
+.app-sales-page {
+  line-height: 1.55;
+}
+
+/* Page headings keep their display face while gaining deliberate spacing. */
+.app-page-heading h1,
+.app-dashboard-heading h2,
+.app-dashboard-section-heading h3,
+.app-sale-panel-heading h3,
+.app-id-card h1,
+.app-id-card h2,
+.app-id-flow-card h1,
+.app-form-card h2,
+.app-list-card h2 {
+  letter-spacing: -0.02em;
+  line-height: 1.12;
+}
+
+/* Small labels and table headings stay quiet but remain easy to scan. */
+.app-field,
+.app-dashboard-card span,
+.app-dashboard-custom-range label,
+.app-table th,
+.app-item-category {
+  letter-spacing: 0.06em;
+}
+
+/* Prices, quantities, and dashboard figures keep their columns aligned. */
+.app-table .app-number,
+.app-table .app-currency,
+.app-dashboard-card strong,
+.app-dashboard-list li strong,
+.app-dashboard-best-least p strong,
+.app-sale-line > strong,
+.app-sale-stepper output,
+.app-sales-total-value,
+.app-dashboard-range,
+.app-stock-table td:not(:first-child),
+.app-trends-table-wrap .app-table td:not(:first-child) {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Text-heavy feedback and helper copy gets a little more breathing room. */
+.app-page-intro,
+.app-dashboard-note,
+.app-dashboard-empty,
+.app-chart-message,
+.app-sales-quantity-helper,
+.app-form-error,
+.app-field-helper,
+.app-field-error-text {
+  line-height: 1.65;
+}
+
+/* ===== 02 SURFACES ===== */
+/* Shared cards read as paper resting on the page surface. */
+.app-card,
+.app-form-card,
+.app-list-card,
+.app-dashboard-card,
+.app-dashboard-panel,
+.app-dashboard-header-panel,
+.app-dashboard-section,
+.app-id-card,
+.app-empty-state,
+.app-sales-summary {
+  background: var(--app-color-paper);
+  border: 1px solid var(--app-color-line);
+  border-radius: var(--app-radius-card);
+}
+
+/* Grouped cards receive the existing quiet elevation token. */
+.app-dashboard-header-panel,
+.app-dashboard-section,
+.app-form-card,
+.app-list-card,
+.app-id-card,
+.app-sales-summary {
+  box-shadow: var(--app-shadow-card);
+}
+
+/* Card interiors follow the shared spacing rhythm. */
+.app-form-card,
+.app-list-card,
+.app-dashboard-panel,
+.app-dashboard-header-panel,
+.app-dashboard-section,
+.app-id-card {
+  padding: var(--app-space-5);
+}
+
+/* Panel headings use a restrained line and a soft page-colored cap. */
+.app-dashboard-panel h4,
+.app-form-card h2,
+.app-list-card h2,
+.app-sale-panel-heading {
+  border-bottom: 1px solid var(--app-color-line);
+  margin-bottom: var(--app-space-3);
+  padding-bottom: var(--app-space-2);
+}
+
+/* Tables use low-contrast striping and a clear interactive hover state. */
+.app-table tbody tr:nth-child(even),
+.app-dashboard-list li:nth-child(even),
+.app-dashboard-best-least p:nth-child(even) {
+  background: var(--app-color-page);
+}
+
+.app-table tbody tr:hover,
+.app-dashboard-list li:hover,
+.app-dashboard-best-least p:hover {
+  background: var(--app-color-sage);
+}
+
+/* ===== 03 CONTROLS ===== */
+/* Buttons share the same shape and a short, restrained color response. */
+.app-btn-primary,
+.app-btn-secondary,
+.app-btn-danger,
+.app-menu-action,
+.app-signout-button,
+.app-sales-add-button,
+.app-record-sale-button,
+.app-dashboard-filter {
+  border-radius: var(--app-radius-control);
+  transition: background-color 150ms ease, color 150ms ease;
+}
+
+/* Inputs stay flat at rest and use the shared focus treatment. */
+.app-field input,
+.app-field select,
+.app-field textarea,
+.app-form-control,
+.app-dashboard-custom-range input,
+.app-trends-control input,
+.app-trends-control select,
+.app-form-field input,
+.app-form-field textarea {
+  background: var(--app-color-paper);
+  border: 1px solid var(--app-color-line);
+  border-radius: var(--app-radius-control);
+}
+
+.app-field input:focus-visible,
+.app-field select:focus-visible,
+.app-field textarea:focus-visible,
+.app-form-control:focus-visible,
+.app-dashboard-custom-range input:focus-visible,
+.app-trends-control input:focus-visible,
+.app-trends-control select:focus-visible,
+.app-form-field input:focus-visible,
+.app-form-field textarea:focus-visible {
+  border-color: var(--app-color-terracotta);
+  box-shadow: 0 0 0 3px var(--app-color-sage);
+  outline: 2px solid var(--app-color-terracotta);
+  outline-offset: 1px;
+}
+
+/* Every application action keeps a visible keyboard focus indicator. */
+.app-btn-primary:focus-visible,
+.app-btn-secondary:focus-visible,
+.app-btn-danger:focus-visible,
+.app-menu-action:focus-visible,
+.app-signout-button:focus-visible,
+.app-sales-add-button:focus-visible,
+.app-record-sale-button:focus-visible,
+.app-dashboard-filter:focus-visible,
+.app-sale-stepper button:focus-visible,
+.app-sale-remove:focus-visible {
+  outline: 2px solid var(--app-color-terracotta);
+  outline-offset: 2px;
+}
+
+/* Hover and pressed states apply only to the dark primary-style buttons. */
+.app-btn-primary:hover,
+.app-sales-add-button:hover,
+.app-record-sale-button:hover {
+  background: var(--app-color-ink-hover);
+}
+
+.app-btn-primary:active,
+.app-sales-add-button:active,
+.app-record-sale-button:active {
+  background: var(--app-color-ink);
+}
+
+/* Disabled controls are visibly unavailable without changing their labels. */
+.app-btn-primary:disabled,
+.app-btn-secondary:disabled,
+.app-btn-danger:disabled,
+.app-record-sale-button:disabled,
+.app-sale-stepper button:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+/* Sales controls preserve their existing layout while sharing the visual rhythm. */
+.app-sales-category-control,
+.app-sales-add-button,
+.app-sale-stepper button,
+.app-sale-remove,
+.app-record-sale-button {
+  min-height: 44px;
+}
+
+.app-sales-category-control,
+.app-sale-stepper button {
+  border-radius: var(--app-radius-control);
+}
+
+/* ===== 04 STATUS ===== */
+/* Flash messages retain labels and gain a clear structural edge. */
+.app-message,
+.app-alert,
+.app-auth-error,
+.app-id-notice,
+.app-id-warning,
+.app-trends-warning {
+  border-left: 3px solid var(--app-color-terracotta);
+  border-radius: var(--app-radius-control);
+  padding: var(--app-space-3) var(--app-space-4);
+}
+
+.app-message-success,
+.app-alert-success,
+.app-id-notice {
+  border-left-color: var(--app-color-success);
+}
+
+.app-message-error,
+.app-alert-error,
+.app-auth-error,
+.app-id-warning {
+  border-left-color: var(--app-color-error);
+}
+
+/* Status badges keep their text while the border reinforces their meaning. */
+.app-status-badge,
+.app-performance-badge,
+.app-stock-badge {
+  border: 1px solid currentColor;
+  border-radius: var(--app-radius-control);
+  line-height: 1.2;
+}
+
+.app-status-badge::before,
+.app-performance-badge::before,
+.app-stock-badge::before {
+  content: "•";
+  margin-right: var(--app-space-1);
+}
+
+/* Sale totals and cart rows remain readable when values change. */
+.app-sale-total,
+.app-sale-line {
+  border-color: var(--app-color-line);
+}
+
+.app-sale-total {
+  padding-top: var(--app-space-4);
+}
+
+
+/* ===== 05 SALES PANEL FIXES ===== */
+/* The current-sale panel needs interior padding after the surface rules. */
+.app-sales-summary {
+  padding: var(--app-space-4);
+}
+
+.app-sale-panel-heading {
+  margin-bottom: var(--app-space-3);
+  padding-bottom: var(--app-space-3);
+}
