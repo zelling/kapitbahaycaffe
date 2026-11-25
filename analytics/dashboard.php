@@ -63,6 +63,15 @@ require __DIR__ . '/../includes/header.php';
                 <h2>Sales at a glance<span>.</span></h2>
                 <p class="app-dashboard-range"><?= e($range['label']) ?></p>
             </div>
+            <svg class="app-dashboard-cup-art" viewBox="0 0 40 40" fill="none"
+                stroke="currentColor" stroke-width="1.75" stroke-linecap="round"
+                stroke-linejoin="round" aria-hidden="true" focusable="false">
+                <path d="M10 18h18v8a6 6 0 0 1-6 6h-6a6 6 0 0 1-6-6z" />
+                <path d="M28 20h2a4 4 0 0 1 0 8h-2" />
+                <path d="M8 34h24" />
+                <path class="app-cup-steam app-cup-steam-one" d="M15 15c-2-2 2-4 0-6" />
+                <path class="app-cup-steam app-cup-steam-two" d="M21 15c-2-2 2-4 0-6" />
+            </svg>
         </div>
         <?php if ($error !== ''): ?>
             <p class="app-message app-message-error" role="alert"><?= e($error) ?></p>

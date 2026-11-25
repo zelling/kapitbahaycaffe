@@ -399,3 +399,43 @@
     transition: opacity 250ms ease, transform 250ms ease;
   }
 }
+
+/* ===== 08 IMAGERY ===== */
+/* The dashboard heading receives a quiet decorative cup without affecting its flow. */
+.app-dashboard-heading {
+  position: relative;
+}
+
+.app-dashboard-cup-art {
+  color: var(--app-color-terracotta);
+  height: 40px;
+  position: absolute;
+  right: 0;
+  top: 0;
+  width: 40px;
+}
+
+/* Steam drifts only when motion is permitted. */
+@media (prefers-reduced-motion: no-preference) {
+  .app-cup-steam {
+    animation: app-cup-steam-drift 2.4s ease-in-out infinite;
+    transform-origin: center;
+  }
+
+  .app-cup-steam-two {
+    animation-delay: 400ms;
+  }
+
+  @keyframes app-cup-steam-drift {
+    0%,
+    100% {
+      opacity: 0.35;
+      transform: translateY(0);
+    }
+
+    50% {
+      opacity: 1;
+      transform: translateY(-6px);
+    }
+  }
+}
