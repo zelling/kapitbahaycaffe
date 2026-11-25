@@ -166,5 +166,6 @@ require __DIR__ . '/../includes/header.php';
     </section>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+<script src="<?= e(BASE_URL) ?>/assets/js/app-motion.js"></script>
 <script src="<?= e(BASE_URL) ?>/assets/js/dashboard.js"></script>
 <?php require __DIR__ . '/../includes/footer.php'; ?>

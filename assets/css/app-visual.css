@@ -349,3 +349,38 @@
   margin-top: var(--app-space-4);
   min-height: 44px;
 }
+
+/* ===== 07 MOTION ===== */
+/* Login and dashboard reveals run only when the visitor allows motion. */
+@media (prefers-reduced-motion: no-preference) {
+  html.app-motion-ready .app-motion-login,
+  html.app-motion-ready .app-motion-dashboard,
+  html.app-motion-ready .app-motion-flash {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+
+  html.app-motion-ready .app-motion-login.app-motion-revealed {
+    opacity: 1;
+    transform: translateY(0);
+    transition: opacity 200ms ease, transform 200ms ease;
+  }
+
+  html.app-motion-ready .app-motion-dashboard.app-motion-revealed {
+    opacity: 1;
+    transform: translateY(0);
+    transition: opacity 250ms ease, transform 250ms ease;
+  }
+
+  html.app-motion-ready .app-motion-flash.app-motion-revealed {
+    opacity: 1;
+    transform: translateY(0);
+    transition: opacity 150ms ease, transform 150ms ease;
+  }
+
+  .app-btn-primary:active,
+  .app-btn-secondary:active {
+    transform: scale(0.98);
+    transition: transform 100ms ease;
+  }
+}

@@ -29,6 +29,7 @@ $current_path = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?: '/';
     <link href="<?= e(BASE_URL) ?>/assets/css/<?= e($theme) ?>.css" rel="stylesheet">
     <link href="<?= e(BASE_URL) ?>/assets/css/app.css" rel="stylesheet">
     <link href="<?= e(BASE_URL) ?>/assets/css/app-visual.css" rel="stylesheet">
+    <script defer src="<?= e(BASE_URL) ?>/assets/js/app-motion.js"></script>
 </head>
 <body>
 <?php if ($viewer !== null): ?>
