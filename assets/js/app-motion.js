@@ -73,6 +73,31 @@
         });
     };
 
+    const revealOwnerPages = () => {
+        const ownerPage = document.querySelector('main.app-owner-page');
+
+        if (!ownerPage) {
+            return;
+        }
+
+        const targets = ownerPage.querySelectorAll([
+            '.app-page-heading',
+            '.app-menu-controls',
+            '.app-form-card',
+            '.app-list-card',
+            '.app-menu-list',
+        ].join(', '));
+
+        targets.forEach((target, index) => {
+            const delay = Math.min(index, 3) * 60;
+
+            target.classList.add('app-motion-owner');
+            window.setTimeout(() => {
+                reveal(target);
+            }, delay);
+        });
+    };
+
     const revealFlashMessages = () => {
         const selector = [
             '.app-message',
@@ -162,6 +187,7 @@
 
         revealLogin();
         revealDashboard();
+        revealOwnerPages();
         revealFlashMessages();
         countUpKpis();
     };

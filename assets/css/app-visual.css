@@ -384,3 +384,18 @@
     transition: transform 100ms ease;
   }
 }
+
+/* ===== 07 OWNER PAGES REVEAL ===== */
+/* Owner-page groups use the shared dashboard reveal timing. */
+@media (prefers-reduced-motion: no-preference) {
+  html.app-motion-ready .app-motion-owner {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+
+  html.app-motion-ready .app-motion-owner.app-motion-revealed {
+    opacity: 1;
+    transform: none;
+    transition: opacity 250ms ease, transform 250ms ease;
+  }
+}
