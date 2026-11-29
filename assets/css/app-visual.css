@@ -439,3 +439,51 @@
     }
   }
 }
+
+/* ===== 08 MOBILE TOUCH TARGETS ===== */
+/* Phone controls remain readable and comfortably tappable without changing sales controls. */
+@media (max-width: 480px) {
+  .app-toggle-link,
+  .app-cancel-link,
+  .app-table-link,
+  .app-menu-action,
+  .app-menu-controls .category-pill,
+  .app-navigation-link,
+  .app-signout-button {
+    align-items: center;
+    display: inline-flex;
+    justify-content: center;
+    min-height: 44px;
+    padding: var(--app-space-2) var(--app-space-3);
+  }
+
+  .app-table-link {
+    min-width: 44px;
+  }
+
+  .app-field input,
+  .app-field select,
+  .app-field textarea {
+    font-size: 16px;
+    min-height: 44px;
+  }
+
+  .product-tag,
+  .product-bottom small,
+  .eyebrow {
+    font-size: 12px;
+  }
+
+  .app-table td {
+    font-size: 14px;
+  }
+
+  .app-menu-actions {
+    gap: var(--app-space-2);
+  }
+
+  .app-inline-form {
+    display: inline-flex;
+    margin-left: var(--app-space-2);
+  }
+}
