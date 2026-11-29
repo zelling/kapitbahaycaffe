@@ -633,6 +633,86 @@ main.app-home-page {
   }
 }
 
+/* ===== 11 MENU CARDS ===== */
+/* Owner Menu cards share aligned actions without affecting staff sales cards. */
+.app-owner-menu .product-card {
+  display: flex;
+  flex-direction: column;
+}
+
+.app-owner-menu .product-body {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+}
+
+.app-owner-menu .product-title-row {
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.app-owner-menu .product-title-row h3 {
+  min-width: 0;
+}
+
+.app-owner-menu .product-price {
+  flex: none;
+  white-space: nowrap;
+}
+
+.app-owner-menu .product-bottom {
+  align-items: stretch;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: auto;
+}
+
+.app-owner-menu .product-bottom small {
+  font-size: 12px;
+}
+
+.app-owner-menu .app-menu-actions {
+  display: grid;
+  gap: 8px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  width: 100%;
+}
+
+.app-owner-menu .app-menu-actions form {
+  display: block;
+  margin: 0;
+}
+
+.app-owner-menu .app-menu-action {
+  align-items: center;
+  display: inline-flex;
+  font-size: 14px;
+  justify-content: center;
+  min-height: 44px;
+  padding-inline: 8px;
+  white-space: nowrap;
+  width: 100%;
+}
+
+.app-owner-menu .app-menu-actions form .app-menu-action {
+  width: 100%;
+}
+
+@media (max-width: 399px) {
+  .app-owner-menu .app-menu-action {
+    font-size: 13px;
+  }
+}
+
 .app-home-page .app-page-intro {
   max-width: 28ch;
+}
+
+.app-owner-menu .app-menu-action {
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0;
+  min-height: 40px;
+  padding-inline: 6px;
 }
