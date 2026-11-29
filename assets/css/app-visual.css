@@ -599,3 +599,40 @@ main.app-home-page {
     transform: translateY(-2px);
   }
 }
+
+/* ===== 10 TABLET RANGE ===== */
+/* Keep the header actions visible while the navigation owns horizontal scrolling. */
+@media (min-width: 600px) and (max-width: 1099px) {
+  .app-navigation {
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding-block: var(--app-space-1);
+  }
+
+  .app-navigation-link {
+    align-items: center;
+    display: inline-flex;
+    min-height: 44px;
+  }
+
+  .app-user-name {
+    display: block;
+  }
+
+  .app-signout-button {
+    min-height: 44px;
+  }
+
+  main.app-home-page {
+    min-height: 0;
+    padding-block: 32px 40px;
+  }
+
+  .app-home-actions {
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  }
+}
+
+.app-home-page .app-page-intro {
+  max-width: 28ch;
+}
