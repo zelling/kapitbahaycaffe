@@ -487,3 +487,115 @@
     margin-left: var(--app-space-2);
   }
 }
+
+/* ===== 09 HOME LAYOUT ===== */
+/* The home page groups welcome content, actions, and decorative art clearly. */
+main.app-home-page {
+  display: grid;
+  gap: var(--app-space-4);
+  grid-template-columns: minmax(0, 1fr);
+  margin-inline: auto;
+  max-width: 1080px;
+  padding-block: var(--app-space-6);
+  padding-inline: var(--app-space-5);
+}
+
+.app-home-page > .eyebrow,
+.app-home-page .app-status-badge {
+  font-size: 12px;
+}
+
+.app-home-page > .eyebrow,
+.app-home-page > h1,
+.app-home-page > .app-page-intro,
+.app-home-page > .app-status-row {
+  max-width: 720px;
+}
+
+.app-home-page h1 {
+  font-size: clamp(2.25rem, 5vw, 3.5rem);
+  line-height: 1.1;
+  margin: 0;
+}
+
+.app-home-page .app-page-intro {
+  font-size: 1rem;
+  line-height: 1.6;
+  max-width: 52ch;
+}
+
+/* Quick-action cards replace the retained legacy action buttons. */
+.app-home-page .app-home-sale-button,
+.app-home-page .app-home-dashboard-button {
+  display: none;
+}
+
+.app-home-buttons {
+  display: none;
+}
+
+.app-home-art {
+  display: none;
+}
+
+.app-home-actions {
+  display: grid;
+  gap: var(--app-space-4);
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  width: 100%;
+}
+
+.app-home-card {
+  background: var(--app-color-paper);
+  border: 1px solid var(--app-color-line);
+  border-radius: var(--app-space-4);
+  color: var(--app-color-ink);
+  display: flex;
+  flex-direction: column;
+  gap: var(--app-space-2);
+  min-height: 44px;
+  padding: var(--app-space-5);
+  text-decoration: none;
+}
+
+.app-home-card svg {
+  color: var(--app-color-terracotta);
+  height: 24px;
+  width: 24px;
+}
+
+.app-home-card-title {
+  font-family: var(--serif);
+  font-size: 1.25rem;
+  line-height: 1.2;
+}
+
+.app-home-card-text {
+  color: var(--app-color-muted);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.app-home-card:focus-visible {
+  outline: 2px solid var(--app-color-terracotta);
+  outline-offset: 3px;
+}
+
+@media (min-width: 900px) {
+  main.app-home-page {
+    padding-block: 64px;
+  }
+}
+
+/* Card movement is limited to visitors who have not requested reduced motion. */
+@media (prefers-reduced-motion: no-preference) {
+  .app-home-card {
+    transition: transform 200ms ease;
+  }
+
+  .app-home-card:hover,
+  .app-home-card:focus-visible {
+    box-shadow: var(--app-shadow-card);
+    transform: translateY(-2px);
+  }
+}
