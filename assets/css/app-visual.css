@@ -705,6 +705,70 @@ main.app-home-page {
   }
 }
 
+/* ===== 12 CHECKOUT SHEET ===== */
+.app-cart-toggle {
+  display: none;
+}
+
+/* Match the existing phone cart-tray breakpoint without changing tablet or desktop. */
+@media (max-width: 719px) {
+  .app-cart-toggle {
+    align-items: center;
+    background: var(--app-color-ink);
+    border: 0;
+    border-radius: 12px;
+    color: var(--app-color-paper);
+    display: flex;
+    font-size: 16px;
+    font-weight: 700;
+    justify-content: space-between;
+    min-height: 48px;
+    padding-inline: 16px;
+    width: 100%;
+  }
+
+  .app-cart-toggle:disabled {
+    background: var(--app-color-muted);
+  }
+
+  .app-cart-toggle:focus-visible {
+    outline: 2px solid var(--app-color-terracotta);
+    outline-offset: 3px;
+  }
+
+  .app-sales-summary {
+    bottom: 0;
+    max-height: none;
+    overflow: visible;
+    padding: 8px 16px calc(8px + env(safe-area-inset-bottom));
+    position: sticky;
+    top: auto;
+  }
+
+  .app-sales-summary:not(.app-cart-open) .app-sales-form {
+    display: none;
+  }
+
+  .app-sales-summary.app-cart-open {
+    max-height: 80dvh;
+    overflow-y: auto;
+  }
+
+  .app-sales-summary.app-cart-open .app-sales-form {
+    display: block;
+  }
+
+  .app-sales-summary.app-cart-open .app-cart-toggle {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+  }
+
+  .app-sales-menu {
+    padding-bottom: calc(80px + env(safe-area-inset-bottom));
+  }
+}
+
 .app-home-page .app-page-intro {
   max-width: 28ch;
 }

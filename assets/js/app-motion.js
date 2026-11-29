@@ -178,8 +178,78 @@
         });
     };
 
+    const initCheckoutSheet = () => {
+        const summary = document.querySelector('aside.app-sales-summary');
+        const saleItems = document.querySelector('#sale-items');
+        const saleTotal = document.querySelector('#sale-total');
+
+        if (!summary || !saleItems || !saleTotal) {
+            return;
+        }
+
+        const toggle = document.createElement('button');
+        const toggleLabel = document.createElement('span');
+        const toggleTotal = document.createElement('span');
+
+        toggle.type = 'button';
+        toggle.className = 'app-cart-toggle';
+        toggle.setAttribute('aria-controls', 'sale-form');
+        toggle.setAttribute('aria-expanded', 'false');
+        toggle.append(toggleLabel, toggleTotal);
+        summary.insertBefore(toggle, summary.firstChild);
+
+        const getItemCount = () => Array.from(
+            saleItems.querySelectorAll('output'),
+        ).reduce((count, output) => count + (Number(output.textContent) || 0), 0);
+
+        const updateToggle = () => {
+            const itemCount = getItemCount();
+
+            if (itemCount === 0) {
+                summary.classList.remove('app-cart-open');
+            }
+
+            const isOpen = summary.classList.contains('app-cart-open');
+
+            toggle.disabled = itemCount === 0;
+            toggle.setAttribute(
+                'aria-expanded',
+                String(itemCount > 0 && isOpen),
+            );
+            toggleLabel.textContent = `${isOpen ? 'Hide order' : 'Check out'} (${itemCount})`;
+            toggleTotal.textContent = saleTotal.textContent;
+        };
+
+        toggle.addEventListener('click', () => {
+            summary.classList.toggle('app-cart-open');
+            updateToggle();
+        });
+
+        document.addEventListener('keydown', (event) => {
+            if (event.key !== 'Escape') {
+                return;
+            }
+
+            summary.classList.remove('app-cart-open');
+            updateToggle();
+        });
+
+        const observer = new MutationObserver(updateToggle);
+        const observerOptions = {
+            characterData: true,
+            childList: true,
+            subtree: true,
+        };
+
+        observer.observe(saleItems, observerOptions);
+        observer.observe(saleTotal, observerOptions);
+        updateToggle();
+    };
+
     const initialiseMotion = () => {
         document.documentElement.classList.add('app-motion-ready');
+
+        initCheckoutSheet();
 
         if (!motionAllowed) {
             return;
