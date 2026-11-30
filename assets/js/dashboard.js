@@ -50,9 +50,9 @@
                     label: datasetLabel,
                     data: values,
                     backgroundColor: color,
-                    borderColor: ink,
-                    borderWidth: 1,
-                    borderRadius: 3,
+                    borderColor: color,
+                    borderWidth: 0,
+                    borderRadius: 4,
                 }],
             },
             options: {
@@ -113,7 +113,7 @@
                 ingredientCanvas,
                 ingredientItems.map((item) => `${item.name} (${item.unit})`),
                 ingredientItems.map((item) => item.total_usage),
-                sage,
+                terra,
                 'Ingredient usage',
                 (context) => {
                     const item = ingredientItems[context.dataIndex];
