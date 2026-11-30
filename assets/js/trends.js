@@ -127,6 +127,7 @@
                     label: '7-day moving average',
                     data: daily.map((day) => number(day.moving_average)),
                     borderColor: '#283b32',
+                    borderWidth: 2,
                     borderDash: [5, 4],
                     tension: 0.25,
                 },
@@ -140,11 +141,15 @@
                     label: 'Units',
                     data: items.map((item) => number(item.units)),
                     backgroundColor: '#bf684c',
+                    borderWidth: 0,
+                    borderRadius: 4,
                 },
                 {
                     label: 'Previous units',
                     data: items.map((item) => number(item.previous_units)),
-                    backgroundColor: '#dce5d4',
+                    backgroundColor: '#a9b99f',
+                    borderWidth: 0,
+                    borderRadius: 4,
                 },
             ],
         });
@@ -156,11 +161,15 @@
                     label: 'Usage',
                     data: ingredients.map((ingredient) => number(ingredient.total_usage)),
                     backgroundColor: '#bf684c',
+                    borderWidth: 0,
+                    borderRadius: 4,
                 },
                 {
                     label: 'Previous usage',
                     data: ingredients.map((ingredient) => number(ingredient.previous_total_usage)),
-                    backgroundColor: '#dce5d4',
+                    backgroundColor: '#a9b99f',
+                    borderWidth: 0,
+                    borderRadius: 4,
                 },
             ],
         });
@@ -170,9 +179,10 @@
             datasets: [{
                 label: 'Average units',
                 data: weekdayAverages.map((day) => number(day.average_units)),
-                backgroundColor: '#dce5d4',
+                backgroundColor: '#bf684c',
                 borderColor: '#283b32',
-                borderWidth: 1,
+                borderWidth: 0,
+                borderRadius: 4,
             }],
         });
     };

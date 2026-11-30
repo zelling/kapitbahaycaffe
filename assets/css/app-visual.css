@@ -1105,3 +1105,49 @@ main.app-home-page {
     grid-template-columns: 1fr;
   }
 }
+
+/* ===== 20 AI SUMMARY ===== */
+.app-trends-insights .app-dashboard-filter-current {
+  align-self: start;
+  min-height: 44px;
+  padding-inline: 20px;
+  width: auto;
+}
+
+.app-trends-insights [aria-live="polite"] {
+  display: grid;
+  gap: var(--app-space-3);
+}
+
+.app-trends-insights [aria-live="polite"] h4 {
+  color: var(--app-color-muted);
+  font-size: 12px;
+  letter-spacing: 0.06em;
+  margin: 0;
+  text-transform: uppercase;
+}
+
+.app-trends-insights [aria-live="polite"] h4 + p {
+  color: var(--app-color-ink);
+  font-size: 15px;
+  line-height: 1.6;
+  margin: 0;
+  max-width: 70ch;
+}
+
+.app-trends-insights [aria-live="polite"] p:last-child,
+.app-trends-insights .app-dashboard-note {
+  color: var(--app-color-muted);
+  font-size: 12px;
+}
+
+.app-trends-insights .app-dashboard-note {
+  margin-top: var(--app-space-4);
+}
+
+@media (max-width: 719px) {
+  .app-trends-insights {
+    overflow-x: hidden;
+    padding: 16px;
+  }
+}
