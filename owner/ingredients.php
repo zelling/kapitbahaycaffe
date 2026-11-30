@@ -85,7 +85,7 @@ if (isset($_GET['edit'])) {
     $editing = $statement->fetch() ?: null;
 }
 $archived = isset($_GET['archived']);
-$rows = $pdo->query('SELECT * FROM ingredients ' . ($archived ? '' : 'WHERE is_archived = 0 ') . 'ORDER BY name')->fetchAll();
+$rows = $pdo->query('SELECT * FROM ingredients ' . ($archived ? 'WHERE is_archived = 1 ' : 'WHERE is_archived = 0 ') . 'ORDER BY name')->fetchAll();
 $page_title = 'Ingredients';
 $theme = 'owner';
 require __DIR__ . '/../includes/header.php';
@@ -97,7 +97,7 @@ require __DIR__ . '/../includes/header.php';
             <h1>Ingredients<span>.</span></h1>
         </div>
         <a class="app-toggle-link" href="<?= e(BASE_URL) ?>/owner/ingredients.php<?= $archived ? '' : '?archived=1' ?>">
-            <?= $archived ? 'Hide archived' : 'Show archived' ?>
+            <?= $archived ? 'Back to active' : 'Show archived' ?>
         </a>
     </div>
 
@@ -141,7 +141,7 @@ require __DIR__ . '/../includes/header.php';
 
         <!-- Stock list -->
         <section class="app-list-card app-owner-list">
-            <h2>Stock list</h2>
+            <h2><?= $archived ? 'Archived ingredients' : 'Stock list' ?></h2>
             <div class="app-table-wrap app-table-scroll">
                 <table class="app-table app-owner-table">
                     <thead>
@@ -180,7 +180,7 @@ require __DIR__ . '/../includes/header.php';
                 </table>
             </div>
             <?php if ($rows === []): ?>
-                <p class="app-empty-state app-owner-empty">No ingredients are available.</p>
+                <p class="app-empty-state app-owner-empty"><?= $archived ? 'No archived ingredients.' : 'No ingredients are available.' ?></p>
             <?php endif; ?>
         </section>
     </section>
