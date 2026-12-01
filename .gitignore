@@ -25,3 +25,4 @@ identity_service/debug_*.py
 identity_service/selfie.jpg
 identity_service/sample_id.jpg
 identity_service/Debug (DONT_TOUCH)/
+config/db.php
