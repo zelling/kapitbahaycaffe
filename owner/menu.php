@@ -101,15 +101,22 @@ $sql .= ' ORDER BY c.name, m.name';
 $statement = $pdo->prepare($sql);
 $statement->execute($selectedCategory > 0 ? ['category_id' => $selectedCategory] : []);
 $menuItems = $statement->fetchAll();
+$archivedCount = (int) $pdo->query(
+    'SELECT COUNT(*) FROM menu_items WHERE is_archived = 1'
+)->fetchColumn();
 
 $page_title = 'Menu';
 $theme = 'owner';
 require __DIR__ . '/../includes/header.php';
 ?>
 <main class="app-owner-page app-owner-menu">
+    <nav class="app-breadcrumb" aria-label="Breadcrumb"><ol>
+        <li><a href="<?= e(BASE_URL) ?>/index.php">Home</a></li>
+        <li aria-current="page">Menu</li>
+    </ol></nav>
     <div class="menu-heading app-page-heading">
         <div><h2>Menu management<span>.</span></h2></div>
-        <a class="app-toggle-link" href="<?= e(BASE_URL) ?>/owner/menu.php<?= $showArchived ? '' : '?archived=1' ?>"><?= $showArchived ? 'Back to active' : 'Show archived' ?></a>
+        <a class="app-toggle-link app-archive-button" href="<?= e(BASE_URL) ?>/owner/menu.php<?= $showArchived ? '' : '?archived=1' ?>"><?= $showArchived ? 'Back to active' : 'Archived (' . $archivedCount . ')' ?></a>
     </div>
     <div class="app-menu-controls"><nav class="category-row" aria-label="Filter menu categories"><a class="category-pill<?= $selectedCategory === 0 ? ' active' : '' ?>" href="<?= e(BASE_URL) ?>/owner/menu.php">Everything</a><?php foreach ($categories as $category): ?><a class="category-pill<?= $selectedCategory === (int) $category['id'] ? ' active' : '' ?>" href="<?= e(BASE_URL) ?>/owner/menu.php?category=<?= (int) $category['id'] ?>"><?= e($category['name']) ?></a><?php endforeach; ?></nav></div>
     <?php if (!empty($_SESSION['flash'])): ?><p class="app-message app-message-success"><?= e((string) $_SESSION['flash']); unset($_SESSION['flash']); ?></p><?php endif; ?>

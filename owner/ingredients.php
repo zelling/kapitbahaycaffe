@@ -86,17 +86,24 @@ if (isset($_GET['edit'])) {
 }
 $archived = isset($_GET['archived']);
 $rows = $pdo->query('SELECT * FROM ingredients ' . ($archived ? 'WHERE is_archived = 1 ' : 'WHERE is_archived = 0 ') . 'ORDER BY name')->fetchAll();
+$archivedCount = (int) $pdo->query(
+    'SELECT COUNT(*) FROM ingredients WHERE is_archived = 1'
+)->fetchColumn();
 $page_title = 'Ingredients';
 $theme = 'owner';
 require __DIR__ . '/../includes/header.php';
 ?>
 <main class="app-owner-page app-owner-ingredients">
+    <nav class="app-breadcrumb" aria-label="Breadcrumb"><ol>
+        <li><a href="<?= e(BASE_URL) ?>/index.php">Home</a></li>
+        <li aria-current="page">Ingredients</li>
+    </ol></nav>
     <div class="app-page-heading">
         <div>
             <h1>Ingredients<span>.</span></h1>
         </div>
-        <a class="app-toggle-link" href="<?= e(BASE_URL) ?>/owner/ingredients.php<?= $archived ? '' : '?archived=1' ?>">
-            <?= $archived ? 'Back to active' : 'Show archived' ?>
+        <a class="app-toggle-link app-archive-button" href="<?= e(BASE_URL) ?>/owner/ingredients.php<?= $archived ? '' : '?archived=1' ?>">
+            <?= $archived ? 'Back to active' : 'Archived (' . $archivedCount . ')' ?>
         </a>
     </div>
 

@@ -116,6 +116,10 @@ $theme = 'owner';
 require __DIR__ . '/../includes/header.php';
 ?>
 <main class="app-owner-page app-owner-recipes">
+    <nav class="app-breadcrumb" aria-label="Breadcrumb"><ol>
+        <li><a href="<?= e(BASE_URL) ?>/index.php">Home</a></li>
+        <li aria-current="page">Recipes</li>
+    </ol></nav>
     <div class="app-page-heading">
         <div>
             <h1>Recipes<span>.</span></h1>

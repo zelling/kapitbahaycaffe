@@ -1189,3 +1189,61 @@ main.app-home-page {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
+
+/* ===== 8B-2 BREADCRUMBS AND ARCHIVE BUTTON ===== */
+.app-breadcrumb {
+  margin-bottom: var(--app-space-3);
+}
+
+.app-breadcrumb ol {
+  color: var(--app-color-muted);
+  display: flex;
+  flex-wrap: wrap;
+  font-size: 0.875rem;
+  gap: var(--app-space-2);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.app-breadcrumb li + li::before {
+  content: "/";
+  margin-right: var(--app-space-2);
+}
+
+.app-breadcrumb a {
+  color: inherit;
+}
+
+.app-breadcrumb a:hover,
+.app-breadcrumb a:focus-visible {
+  text-decoration: underline;
+}
+
+.app-breadcrumb [aria-current="page"] {
+  color: var(--app-color-ink);
+  font-weight: 700;
+}
+
+.app-toggle-link.app-archive-button {
+  align-items: center;
+  background: var(--app-color-paper);
+  border: 1px solid var(--app-color-line);
+  border-radius: var(--app-radius-control);
+  color: var(--app-color-ink);
+  display: inline-flex;
+  font-weight: 700;
+  min-height: 44px;
+  padding: 0 var(--app-space-4);
+  text-decoration: none;
+  transition: background-color 150ms ease;
+}
+
+.app-toggle-link.app-archive-button:hover {
+  background: var(--app-color-sage);
+}
+
+.app-toggle-link.app-archive-button:focus-visible {
+  outline: 2px solid var(--app-color-terracotta);
+  outline-offset: 2px;
+}
