@@ -6,8 +6,8 @@ require_once __DIR__ . '/../includes/bootstrap.php';
 // Adjust these values for the local XAMPP installation.
 const DB_HOST = '127.0.0.1';
 const DB_NAME = 'kapetbahay';
-const DB_USER = 'root';
-const DB_PASS = '';
+const DB_USER = 'your_db_user';
+const DB_PASS = 'your_db_password';
 const BASE_URL = '/kapetbahay';
 
 date_default_timezone_set('Asia/Manila');
