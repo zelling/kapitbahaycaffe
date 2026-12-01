@@ -93,7 +93,6 @@ require __DIR__ . '/../includes/header.php';
 <main class="app-owner-page app-owner-ingredients">
     <div class="app-page-heading">
         <div>
-            <p class="eyebrow">Owner tools</p>
             <h1>Ingredients<span>.</span></h1>
         </div>
         <a class="app-toggle-link" href="<?= e(BASE_URL) ?>/owner/ingredients.php<?= $archived ? '' : '?archived=1' ?>">
@@ -120,16 +119,16 @@ require __DIR__ . '/../includes/header.php';
                 <p class="app-form-error app-owner-form-error" role="alert"><?= e((string) $_SESSION['form_error']); unset($_SESSION['form_error']); ?></p>
             <?php endif; ?>
 
-            <label class="app-field">Name
+            <label class="app-field"><span>Name <span class="app-required" aria-hidden="true">*</span></span>
                 <input name="name" required maxlength="150" value="<?= e($editing['name'] ?? '') ?>">
             </label>
-            <label class="app-field">Unit
+            <label class="app-field"><span>Unit <span class="app-required" aria-hidden="true">*</span></span>
                 <input name="unit" required maxlength="30" value="<?= e($editing['unit'] ?? '') ?>">
             </label>
-            <label class="app-field">Stock quantity
+            <label class="app-field"><span>Stock quantity <span class="app-required" aria-hidden="true">*</span></span>
                 <input name="stock_qty" type="number" min="0" step="0.001" required value="<?= e((string) ($editing['stock_qty'] ?? '')) ?>">
             </label>
-            <label class="app-field">Minimum stock level
+            <label class="app-field"><span>Minimum stock level <span class="app-required" aria-hidden="true">*</span></span>
                 <input name="min_stock_level" type="number" min="0" step="0.001" required value="<?= e((string) ($editing['min_stock_level'] ?? '')) ?>">
             </label>
 

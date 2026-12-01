@@ -133,8 +133,8 @@ require __DIR__ . '/../includes/header.php';
             <div class="auth-heading"><span class="eyebrow">GOOD TO SEE YOU AGAIN</span><h2>Welcome back<span>.</span></h2><p>Sign in to your crew account to pick up where you left off.</p></div>
         <form method="post" class="app-login-form app-auth-form" novalidate>
             <input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>">
-            <label class="field-label app-auth-field" for="email">Email address<input id="email" name="email" type="email" autocomplete="username" placeholder="@gmail.com" required value="<?= e($_POST['email'] ?? '') ?>"></label>
-            <label class="field-label app-auth-field" for="password">Password<input id="password" name="password" type="password" autocomplete="current-password" placeholder="Enter your password" required></label>
+            <label class="field-label app-auth-field" for="email"><span>Email address <span class="app-required" aria-hidden="true">*</span></span><input id="email" name="email" type="email" autocomplete="username" placeholder="@gmail.com" required value="<?= e($_POST['email'] ?? '') ?>"></label>
+            <label class="field-label app-auth-field" for="password"><span>Password <span class="app-required" aria-hidden="true">*</span></span><input id="password" name="password" type="password" autocomplete="current-password" placeholder="Enter your password" required></label>
             <?php if ($recaptcha_enabled): ?>
                 <div class="app-recaptcha"><div class="g-recaptcha" data-sitekey="<?= e(RECAPTCHA_SITE_KEY) ?>"></div></div>
             <?php endif; ?>

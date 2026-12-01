@@ -108,7 +108,7 @@ require __DIR__ . '/../includes/header.php';
 ?>
 <main class="app-owner-page app-owner-menu">
     <div class="menu-heading app-page-heading">
-        <div><span class="eyebrow">OWNER TOOLS</span><h2>Menu management<span>.</span></h2></div>
+        <div><h2>Menu management<span>.</span></h2></div>
         <a class="app-toggle-link" href="<?= e(BASE_URL) ?>/owner/menu.php<?= $showArchived ? '' : '?archived=1' ?>"><?= $showArchived ? 'Back to active' : 'Show archived' ?></a>
     </div>
     <div class="app-menu-controls"><nav class="category-row" aria-label="Filter menu categories"><a class="category-pill<?= $selectedCategory === 0 ? ' active' : '' ?>" href="<?= e(BASE_URL) ?>/owner/menu.php">Everything</a><?php foreach ($categories as $category): ?><a class="category-pill<?= $selectedCategory === (int) $category['id'] ? ' active' : '' ?>" href="<?= e(BASE_URL) ?>/owner/menu.php?category=<?= (int) $category['id'] ?>"><?= e($category['name']) ?></a><?php endforeach; ?></nav></div>
@@ -118,10 +118,10 @@ require __DIR__ . '/../includes/header.php';
         <input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>"><input type="hidden" name="action" value="<?= $editingItem ? 'edit' : 'add' ?>"><?php if ($editingItem): ?><input type="hidden" name="id" value="<?= (int) $editingItem['id'] ?>"><?php endif; ?>
         <h2><?= $editingItem ? 'Edit menu item' : 'Add menu item' ?></h2>
         <?php if (!empty($_SESSION['form_error'])): ?><p class="app-form-error app-owner-form-error" role="alert"><?= e((string) $_SESSION['form_error']); unset($_SESSION['form_error']); ?></p><?php endif; ?>
-        <label class="app-field">Name<input name="name" required value="<?= e($editingItem['name'] ?? '') ?>"></label>
-        <label class="app-field">Category<select name="category_id" required><option value="">Choose category</option><?php foreach ($categories as $category): ?><option value="<?= (int) $category['id'] ?>" <?= (int) ($editingItem['category_id'] ?? 0) === (int) $category['id'] ? 'selected' : '' ?>><?= e($category['name']) ?></option><?php endforeach; ?></select></label>
+        <label class="app-field"><span>Name <span class="app-required" aria-hidden="true">*</span></span><input name="name" required value="<?= e($editingItem['name'] ?? '') ?>"></label>
+        <label class="app-field"><span>Category <span class="app-required" aria-hidden="true">*</span></span><select name="category_id" required><option value="">Choose category</option><?php foreach ($categories as $category): ?><option value="<?= (int) $category['id'] ?>" <?= (int) ($editingItem['category_id'] ?? 0) === (int) $category['id'] ? 'selected' : '' ?>><?= e($category['name']) ?></option><?php endforeach; ?></select></label>
         <label class="app-field">Description<textarea name="description"><?= e($editingItem['description'] ?? '') ?></textarea></label>
-        <label class="app-field">Price<input name="price" type="number" min="0.01" step="0.01" required value="<?= e((string) ($editingItem['price'] ?? '')) ?>"></label>
+        <label class="app-field"><span>Price <span class="app-required" aria-hidden="true">*</span></span><input name="price" type="number" min="0.01" step="0.01" required value="<?= e((string) ($editingItem['price'] ?? '')) ?>"></label>
         <label class="milk-choice"><input name="is_available" type="checkbox" value="1" <?= (!$editingItem || $editingItem['is_available']) ? 'checked' : '' ?>> Available for sale</label>
         <button class="primary-button app-btn-primary" type="submit">Save menu item</button>
     </form>

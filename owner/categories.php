@@ -72,7 +72,7 @@ require __DIR__ . '/../includes/header.php';
 ?>
 <main class="app-owner-page app-owner-categories">
     <div class="app-page-heading">
-        <div><p class="eyebrow">Owner tools</p><h1>Categories<span>.</span></h1></div>
+        <div><h1>Categories<span>.</span></h1></div>
         <a class="app-toggle-link" href="<?= e(BASE_URL) ?>/owner/categories.php<?= $archived ? '' : '?archived=1' ?>"><?= $archived ? 'Back to active' : 'Show archived' ?></a>
     </div>
     <?php if (!empty($_SESSION['flash'])): ?><p class="app-message app-message-success"><?= e((string) $_SESSION['flash']); unset($_SESSION['flash']); ?></p><?php endif; ?>
@@ -83,7 +83,7 @@ require __DIR__ . '/../includes/header.php';
             <?php if ($editing): ?><input type="hidden" name="id" value="<?= (int) $editing['id'] ?>"><?php endif; ?>
             <h2><?= $editing ? 'Edit category' : 'Add category' ?></h2>
             <?php if (!empty($_SESSION['form_error'])): ?><p class="app-form-error app-owner-form-error" role="alert"><?= e((string) $_SESSION['form_error']); unset($_SESSION['form_error']); ?></p><?php endif; ?>
-            <label class="app-field">Name<input name="name" required maxlength="100" value="<?= e($editing['name'] ?? '') ?>"></label>
+            <label class="app-field"><span>Name <span class="app-required" aria-hidden="true">*</span></span><input name="name" required maxlength="100" value="<?= e($editing['name'] ?? '') ?>"></label>
             <button class="primary-button app-btn-primary" type="submit"><?= $editing ? 'Save changes' : 'Add category' ?></button>
             <?php if ($editing): ?><a class="app-cancel-link" href="<?= e(BASE_URL) ?>/owner/categories.php">Cancel</a><?php endif; ?>
         </form>

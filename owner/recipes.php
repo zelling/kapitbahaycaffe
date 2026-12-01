@@ -118,7 +118,6 @@ require __DIR__ . '/../includes/header.php';
 <main class="app-owner-page app-owner-recipes">
     <div class="app-page-heading">
         <div>
-            <p class="eyebrow">Owner tools</p>
             <h1>Recipes<span>.</span></h1>
         </div>
     </div>
@@ -145,7 +144,7 @@ require __DIR__ . '/../includes/header.php';
                 </p>
             <?php endif; ?>
 
-            <label class="app-field">Menu item
+            <label class="app-field"><span>Menu item <span class="app-required" aria-hidden="true">*</span></span>
                 <select name="menu_item_id" required>
                     <option value="">Choose item</option>
                     <?php foreach ($menus as $menu): ?>
@@ -156,20 +155,22 @@ require __DIR__ . '/../includes/header.php';
                 </select>
             </label>
 
-            <label class="app-field">Ingredient
-                <select name="ingredient_id" required>
-                    <option value="">Choose ingredient</option>
-                    <?php foreach ($ingredients as $ingredient): ?>
-                        <option value="<?= (int) $ingredient['id'] ?>" <?= (int) ($edit['ingredient_id'] ?? 0) === (int) $ingredient['id'] ? 'selected' : '' ?>>
-                            <?= e((string) $ingredient['name'] . ' (' . (string) $ingredient['unit'] . ')') ?>
-                        </option>
-                    <?php endforeach; ?>
-                </select>
-            </label>
+            <div class="app-field-row">
+                <label class="app-field"><span>Ingredient <span class="app-required" aria-hidden="true">*</span></span>
+                    <select name="ingredient_id" required>
+                        <option value="">Choose ingredient</option>
+                        <?php foreach ($ingredients as $ingredient): ?>
+                            <option value="<?= (int) $ingredient['id'] ?>" <?= (int) ($edit['ingredient_id'] ?? 0) === (int) $ingredient['id'] ? 'selected' : '' ?>>
+                                <?= e((string) $ingredient['name'] . ' (' . (string) $ingredient['unit'] . ')') ?>
+                            </option>
+                        <?php endforeach; ?>
+                    </select>
+                </label>
 
-            <label class="app-field">Quantity per item
-                <input name="qty_per_item" type="number" min="0.001" step="0.001" required value="<?= e((string) ($edit['qty_per_item'] ?? '')) ?>">
-            </label>
+                <label class="app-field"><span>Quantity per item <span class="app-required" aria-hidden="true">*</span></span>
+                    <input name="qty_per_item" type="number" min="0.001" step="0.001" required value="<?= e((string) ($edit['qty_per_item'] ?? '')) ?>">
+                </label>
+            </div>
 
             <button class="primary-button app-btn-primary">Save recipe row</button>
         </form>

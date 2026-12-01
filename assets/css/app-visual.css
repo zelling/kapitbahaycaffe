@@ -1151,3 +1151,41 @@ main.app-home-page {
     padding: 16px;
   }
 }
+
+/* ===== 8B-1 QUICK WINS ===== */
+.app-required {
+  color: var(--app-color-error);
+  margin-left: 2px;
+}
+
+.auth-form-wrap .auth-heading {
+  margin-bottom: var(--app-space-5);
+  text-align: center;
+}
+
+.app-auth-form .app-auth-submit {
+  align-items: center;
+  display: inline-flex;
+  gap: var(--app-space-2);
+  justify-content: center;
+  width: 100%;
+}
+
+.app-home-eyebrow-row {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--app-space-3);
+}
+
+.app-field-row {
+  display: grid;
+  gap: var(--app-space-3);
+  grid-template-columns: 1fr;
+}
+
+@media (min-width: 720px) {
+  .app-field-row {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
