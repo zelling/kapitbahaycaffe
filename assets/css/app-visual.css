@@ -1247,3 +1247,264 @@ main.app-home-page {
   outline: 2px solid var(--app-color-terracotta);
   outline-offset: 2px;
 }
+
+/* ===== 8B-3 ICON BUTTONS AND TOGGLES ===== */
+.app-sr-only {
+  clip: rect(0 0 0 0);
+  height: 1px;
+  overflow: hidden;
+  position: absolute;
+  white-space: nowrap;
+  width: 1px;
+}
+
+.app-icon-button {
+  align-items: center;
+  background: var(--app-color-paper);
+  border: 1px solid var(--app-color-line);
+  border-radius: var(--app-radius-control);
+  color: var(--app-color-ink);
+  cursor: pointer;
+  display: inline-flex;
+  height: 44px;
+  justify-content: center;
+  line-height: 1;
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0;
+  text-decoration: none;
+  transition: background-color 150ms ease;
+  width: 44px;
+}
+
+.app-icon-button:hover {
+  background: var(--app-color-sage);
+}
+
+.app-icon-button:focus-visible {
+  outline: 2px solid var(--app-color-terracotta);
+  outline-offset: 2px;
+}
+
+.app-icon-danger {
+  color: var(--app-color-error);
+}
+
+.app-icon-danger:hover {
+  background: var(--app-color-error-surface);
+}
+
+.app-menu-actions {
+  gap: var(--app-space-2);
+}
+
+.app-owner-table td:has(.app-icon-button) {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--app-space-2);
+}
+
+.app-switch {
+  background: var(--app-color-error);
+  border: 0;
+  border-radius: 999px;
+  cursor: pointer;
+  display: inline-block;
+  height: 28px;
+  padding: 0;
+  position: relative;
+  width: 52px;
+}
+
+.app-switch::before {
+  content: "";
+  inset: -8px 0;
+  position: absolute;
+}
+
+.app-switch[aria-checked="true"] {
+  background: var(--app-color-success);
+}
+
+.app-switch:focus-visible {
+  outline: 2px solid var(--app-color-terracotta);
+  outline-offset: 2px;
+}
+
+.app-switch-knob {
+  background: var(--app-color-paper);
+  border-radius: 50%;
+  height: 22px;
+  left: 3px;
+  position: absolute;
+  top: 3px;
+  width: 22px;
+}
+
+.app-switch[aria-checked="true"] .app-switch-knob {
+  transform: translateX(24px);
+}
+
+.app-switch-field {
+  align-items: center;
+  display: flex;
+  gap: var(--app-space-3);
+}
+
+.app-switch-input {
+  appearance: none;
+  background: var(--app-color-error);
+  border: 0;
+  border-radius: 999px;
+  cursor: pointer;
+  height: 28px;
+  position: relative;
+  width: 52px;
+}
+
+.app-switch-input:checked {
+  background: var(--app-color-success);
+}
+
+.app-switch-input::before {
+  background: var(--app-color-paper);
+  border-radius: 50%;
+  content: "";
+  height: 22px;
+  left: 3px;
+  position: absolute;
+  top: 3px;
+  width: 22px;
+}
+
+.app-switch-input:checked::before {
+  transform: translateX(24px);
+}
+
+.app-switch-input:focus-visible {
+  outline: 2px solid var(--app-color-terracotta);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .app-switch-knob,
+  .app-switch-input::before {
+    transition: transform 150ms ease;
+  }
+}
+
+
+/* ===== 8B-3 FIX: SWITCH SIZE AND KNOB POSITION ===== */
+/* The knob position must not depend on the motion preference. */
+.app-menu-action.app-switch {
+  flex: 0 0 auto;
+  height: 28px;
+  min-height: 28px;
+  min-width: 52px;
+  padding: 0;
+  width: 52px;
+}
+
+.app-menu-action.app-switch::after {
+  content: "";
+  inset: -8px 0;
+  position: absolute;
+}
+
+.app-switch[aria-checked="true"] .app-switch-knob {
+  transform: translateX(24px);
+}
+
+.app-switch[aria-checked="false"] .app-switch-knob {
+  transform: translateX(0);
+}
+
+/* Put the switch first in the action row, beside the status label. */
+.app-menu-actions {
+  align-items: center;
+  display: flex;
+  gap: var(--app-space-2);
+}
+
+.app-menu-actions form:has(.app-switch) {
+  order: -1;
+}
+
+
+/* ===== 8B-3 FIX 2: SWITCH SPECIFICITY ===== */
+.app-menu-actions .app-menu-action.app-switch {
+  flex: 0 0 52px;
+  height: 28px;
+  min-height: 28px;
+  min-width: 52px;
+  padding: 0;
+  width: 52px;
+}
+
+.app-menu-actions .app-switch[aria-checked="true"] .app-switch-knob {
+  transform: translateX(24px);
+}
+
+.app-menu-actions .app-switch[aria-checked="false"] .app-switch-knob {
+  transform: translateX(0);
+}
+
+.app-menu-actions form:has(.app-switch) {
+  flex: 0 0 52px;
+}
+
+
+/* ===== 8B-3 FIX 3: MENU ACTION ROW SIZES ===== */
+/* Out-score the section 11 width rules so controls keep their own size. */
+.app-owner-menu .app-menu-actions {
+  align-items: center;
+  display: flex;
+  flex-wrap: nowrap;
+  gap: var(--app-space-2);
+  grid-template-columns: none;
+}
+
+.app-owner-menu .app-menu-actions form .app-menu-action.app-switch {
+  flex: 0 0 52px;
+  height: 28px;
+  min-height: 28px;
+  min-width: 52px;
+  padding: 0;
+  width: 52px;
+}
+
+.app-owner-menu .app-menu-actions a.app-menu-action.app-icon-button,
+.app-owner-menu .app-menu-actions form .app-menu-action.app-icon-button {
+  flex: 0 0 44px;
+  height: 44px;
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0;
+  width: 44px;
+}
+
+.app-owner-menu .app-menu-actions form {
+  flex: 0 0 auto;
+  width: auto;
+}
+
+.app-owner-menu .app-menu-actions form:has(.app-switch) {
+  order: -1;
+}
+
+.app-owner-menu .app-menu-actions .app-switch[aria-checked="true"] .app-switch-knob {
+  transform: translateX(24px);
+}
+
+/* ==========================================================
+   8B-3 FIX 4: MENU ACTION ROW WRAPS ON NARROW CARDS
+   ========================================================== */
+@media (max-width: 480px) {
+  .app-owner-menu .app-menu-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    min-width: 0;
+  }
+}

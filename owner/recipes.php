@@ -200,12 +200,12 @@ require __DIR__ . '/../includes/header.php';
                                 </td>
                                 <td class="app-number"><?= e((string) $row['qty_per_item']) ?></td>
                                 <td>
-                                    <a class="app-table-link" href="?edit=<?= (int) $row['id'] ?>">Edit</a>
+                                    <a class="app-table-link app-icon-button" href="?edit=<?= (int) $row['id'] ?>" aria-label="Edit" title="Edit"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/></svg><span class="app-sr-only">Edit</span></a>
                                     <form method="post" class="app-inline-form">
                                         <input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>">
                                         <input type="hidden" name="id" value="<?= (int) $row['id'] ?>">
                                         <input type="hidden" name="action" value="delete">
-                                        <button class="app-table-link">Remove</button>
+                                        <button class="app-table-link app-icon-button app-icon-danger" aria-label="Remove" title="Remove"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/><line x1="10" x2="10" y1="11" y2="17"/><line x1="14" x2="14" y1="11" y2="17"/></svg><span class="app-sr-only">Remove</span></button>
                                     </form>
                                 </td>
                             </tr>

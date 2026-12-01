@@ -172,12 +172,12 @@ require __DIR__ . '/../includes/header.php';
                                     </span>
                                 </td>
                                 <td>
-                                    <a class="app-table-link" href="?edit=<?= (int) $row['id'] ?>">Edit</a>
+                                    <a class="app-table-link app-icon-button" href="?edit=<?= (int) $row['id'] ?>" aria-label="Edit" title="Edit"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/></svg><span class="app-sr-only">Edit</span></a>
                                     <form method="post" class="app-inline-form">
                                         <input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>">
                                         <input type="hidden" name="id" value="<?= (int) $row['id'] ?>">
                                         <input type="hidden" name="action" value="<?= $row['is_archived'] ? 'restore' : 'archive' ?>">
-                                        <button class="app-table-link" type="submit"><?= $row['is_archived'] ? 'Restore' : 'Archive' ?></button>
+                                        <button class="app-table-link app-icon-button<?= $row['is_archived'] ? '' : ' app-icon-danger' ?>" type="submit" aria-label="<?= $row['is_archived'] ? 'Restore' : 'Archive' ?>" title="<?= $row['is_archived'] ? 'Restore' : 'Archive' ?>"><?php if ($row['is_archived']): ?><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg><?php else: ?><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect width="20" height="5" x="2" y="3" rx="1"/><path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8"/><path d="M10 12h4"/></svg><?php endif; ?><span class="app-sr-only"><?= $row['is_archived'] ? 'Restore' : 'Archive' ?></span></button>
                                     </form>
                                 </td>
                             </tr>
