@@ -5,12 +5,15 @@ require_once __DIR__ . '/../includes/auth.php';
 require_once __DIR__ . '/../includes/pagination.php';
 require_role('owner');
 
-function menu_redirect(string $message, array $query = []): never
+function menu_redirect(string $message, array $query = [], string $fragment = ''): never
 {
     $_SESSION['flash'] = $message;
     $location = '/owner/menu.php';
     if ($query !== []) {
         $location .= '?' . http_build_query($query);
+    }
+    if ($fragment !== '') {
+        $location .= '#' . $fragment;
     }
     redirect($location);
 }
@@ -60,7 +63,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             if ($returnPage >= 2) {
                 $returnQuery['page'] = $returnPage;
             }
-            menu_redirect('Menu item updated.', $returnQuery);
+            $fragment = $action === 'availability' ? 'menu-item-' . $id : '';
+            menu_redirect('Menu item updated.', $returnQuery, $fragment);
         }
     }
 
@@ -256,7 +260,7 @@ require __DIR__ . '/../includes/header.php';
     <section class="app-menu-list app-owner-list">
         <div class="product-grid">
         <?php foreach ($menuItems as $item): ?>
-        <article class="product-card">
+        <article id="menu-item-<?= (int) $item['id'] ?>" class="product-card">
         <div class="product-body">
         <span class="product-tag">
         <?= e($item['category_name']) ?>

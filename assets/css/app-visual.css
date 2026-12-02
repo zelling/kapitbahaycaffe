@@ -2211,3 +2211,21 @@ main.app-owner-page .app-page-heading > button[data-modal-open]::before {
   color: var(--ink);
   font-size: 12px;
 }
+
+/* 8B-15 SCROLL OFFSET */
+[id^="recipe-item-"],
+[id^="menu-item-"] {
+  scroll-margin-top: 140px;
+}
+
+/* 8B-15 INSTANT ANCHOR JUMP */
+html {
+  scroll-behavior: auto;
+}
+
+/* 8B-15 NO REVEAL AFTER SAVE */
+html.app-motion-ready .app-no-motion .app-motion-owner {
+  opacity: 1;
+  transform: none;
+  transition: none;
+}

@@ -5,7 +5,7 @@ require_once __DIR__ . '/../includes/auth.php';
 require_once __DIR__ . '/../includes/pagination.php';
 require_role('owner');
 
-function recipe_view_query(): array
+function recipe_view_query(int $openMenuItemId = 0): array
 {
     $query = [];
     $returnPage = (int) ($_POST['return_page'] ?? 0);
@@ -17,17 +17,23 @@ function recipe_view_query(): array
     if ($returnQ !== '') {
         $query['q'] = $returnQ;
     }
+    if ($openMenuItemId > 0) {
+        $query['open'] = $openMenuItemId;
+    }
     return $query;
 }
 
 // Store a success message and return to the recipe list.
-function recipe_redirect(string $message, bool $keepView = false): never
+function recipe_redirect(string $message, bool $keepView = false, string $fragment = '', int $openMenuItemId = 0): never
 {
     $_SESSION['flash'] = $message;
-    $query = $keepView ? recipe_view_query() : [];
+    $query = $keepView ? recipe_view_query($openMenuItemId) : [];
     $location = '/owner/recipes.php';
     if ($query !== []) {
         $location .= '?' . http_build_query($query);
+    }
+    if ($fragment !== '') {
+        $location .= '#' . $fragment;
     }
     redirect($location);
 }
@@ -45,6 +51,24 @@ function recipe_edit_redirect(int $id): never
     redirect($location);
 }
 
+function recipe_edit_query(
+    int $page,
+    string $q,
+    int $menuItemId,
+    int $recipeId
+): string {
+    $query = [];
+    if ($page >= 2) {
+        $query['page'] = $page;
+    }
+    if ($q !== '') {
+        $query['q'] = $q;
+    }
+    $query['open'] = $menuItemId;
+    $query['edit'] = $recipeId;
+    return http_build_query($query);
+}
+
 // Return an add attempt to its menu item while preserving the paginated list position.
 function recipe_add_redirect(string $message, int $page, int $menuItemId): never
 {
@@ -58,7 +82,8 @@ function recipe_add_redirect(string $message, int $page, int $menuItemId): never
     if ($returnQ !== '') {
         $query['q'] = $returnQ;
     }
-    redirect('/owner/recipes.php?' . http_build_query($query));
+    redirect('/owner/recipes.php?' . http_build_query($query)
+        . '#recipe-item-' . $menuItemId);
 }
 
 // Preserve submitted rows when validation returns the owner to the add dialog.
@@ -106,9 +131,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     if ($action === 'delete') {
         // Recipe rows are not sales records; usage estimates use the current recipe components.
+        $statement = $pdo->prepare('SELECT menu_item_id FROM recipes WHERE id = :id');
+        $statement->execute(['id' => $id]);
+        $deletedMenuItemId = (int) ($statement->fetchColumn() ?: 0);
         $statement = $pdo->prepare('DELETE FROM recipes WHERE id = :id');
         $statement->execute(['id' => $id]);
-        recipe_redirect('Recipe ingredient removed.', true);
+        $fragment = $deletedMenuItemId > 0
+            ? 'recipe-item-' . $deletedMenuItemId : '';
+        recipe_redirect('Recipe ingredient removed.', true, $fragment, $deletedMenuItemId);
     }
 
     if ($action === 'add') {
@@ -384,7 +414,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             'quantity' => $quantity,
             'id' => $id,
         ]);
-        recipe_redirect('Recipe updated.', true);
+        recipe_redirect('Recipe updated.', true, 'recipe-item-' . $menuItemId, $menuItemId);
     }
 
     $statement = $pdo->prepare(
@@ -395,7 +425,29 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         'ingredient_id' => $ingredientId,
         'quantity' => $quantity,
     ]);
-    recipe_redirect('Recipe ingredient added.');
+    recipe_redirect('Recipe ingredient added.', false, 'recipe-item-' . $menuItemId);
+}
+
+// Move a plain group anchor into the session before removing it from the URL.
+$requestedOpen = (int) ($_GET['open'] ?? 0);
+if ($requestedOpen > 0 && !isset($_GET['edit']) && !isset($_GET['add'])) {
+    $_SESSION['recipes_open'] = $requestedOpen;
+    $redirectQuery = [];
+    $returnPage = (int) ($_GET['page'] ?? 0);
+    $returnQ = trim((string) ($_GET['q'] ?? ''));
+    $returnQ = substr($returnQ, 0, 100);
+    if ($returnPage >= 2) {
+        $redirectQuery['page'] = $returnPage;
+    }
+    if ($returnQ !== '') {
+        $redirectQuery['q'] = $returnQ;
+    }
+    $redirectLocation = '/owner/recipes.php';
+    if ($redirectQuery !== []) {
+        $redirectLocation .= '?' . http_build_query($redirectQuery);
+    }
+    redirect($redirectLocation . '#recipe-item-' . $requestedOpen);
+    exit;
 }
 
 // Load the optional edit record and the current recipe choices.
@@ -475,15 +527,32 @@ foreach ($rows as $row) {
         $recipeGroups[$menuItemId]['components'][] = $row;
     }
 }
-$openMenuItemId = (int) ($edit['menu_item_id'] ?? $_GET['open'] ?? 0);
-$closeQuery = $page > 1 ? '?page=' . $page : '';
+$sessionOpenMenuItemId = (int) ($_SESSION['recipes_open'] ?? 0);
+unset($_SESSION['recipes_open']);
+$openMenuItemId = $sessionOpenMenuItemId > 0
+    ? $sessionOpenMenuItemId : (int) ($edit['menu_item_id'] ?? $_GET['open'] ?? 0);
+$hasRecipeViewAnchor = $sessionOpenMenuItemId > 0
+    || (int) ($_GET['open'] ?? 0) > 0
+    || (int) ($_GET['edit'] ?? 0) > 0;
+$closeQuery = [];
+if ($page >= 2) {
+    $closeQuery['page'] = $page;
+}
+if ($edit) {
+    if ($q !== '') {
+        $closeQuery['q'] = $q;
+    }
+    $closeQuery['open'] = (int) $edit['menu_item_id'];
+}
+$closeQuery = $closeQuery !== [] ? '?' . http_build_query($closeQuery) : '';
+$closeFragment = $edit ? '#recipe-item-' . (int) $edit['menu_item_id'] : '';
 $paginationQuery = $q !== '' ? ['q' => $q] : [];
 
 $page_title = 'Recipes';
 $theme = 'owner';
 require __DIR__ . '/../includes/header.php';
 ?>
-<main class="app-owner-page app-owner-recipes">
+<main class="app-owner-page app-owner-recipes<?= $hasRecipeViewAnchor ? ' app-no-motion' : '' ?>">
     <nav class="app-breadcrumb" aria-label="Breadcrumb"><ol>
         <li><a href="<?= e(BASE_URL) ?>/index.php">Home</a></li>
         <li aria-current="page">Recipes</li>
@@ -509,7 +578,7 @@ require __DIR__ . '/../includes/header.php';
             aria-labelledby="recipe-form-modal-title"
             <?php if ($edit || !empty($_SESSION['form_error']) || isset($_GET['add'])): ?>
                 data-open-on-load
-                data-close-href="<?= e(BASE_URL) ?>/owner/recipes.php<?= e($closeQuery) ?>"
+                data-close-href="<?= e(BASE_URL) ?>/owner/recipes.php<?= e($closeQuery) ?><?= $closeFragment ?>"
             <?php endif; ?>
         >
         <button class="app-modal-close" type="button" aria-label="Close" data-modal-close>&times;</button>
@@ -635,7 +704,7 @@ require __DIR__ . '/../includes/header.php';
 
         <section class="app-list-card app-owner-list">
             <?php foreach ($recipeGroups as $group): ?>
-                <details class="app-recipe-group"<?= (int) $group['id'] === $openMenuItemId ? ' open' : '' ?>>
+                <details id="recipe-item-<?= (int) $group['id'] ?>" class="app-recipe-group"<?= (int) $group['id'] === $openMenuItemId ? ' open' : '' ?>>
                     <summary class="app-recipe-summary">
                         <span><?= e($group['name']) ?></span>
                         <span><?= e((string) count($group['components'])) ?> ingredient(s)</span>
@@ -653,7 +722,7 @@ require __DIR__ . '/../includes/header.php';
                                         </div>
                                         <span class="app-number"><?= e((string) $row['qty_per_item']) ?></span>
                                         <div class="app-recipe-actions">
-                                            <a class="app-table-link app-icon-button" href="?edit=<?= (int) $row['recipe_id'] ?>" aria-label="Edit" title="Edit"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/></svg><span class="app-sr-only">Edit</span></a>
+                                            <a class="app-table-link app-icon-button" href="?<?= e(recipe_edit_query($page, $q, (int) $group['id'], (int) $row['recipe_id'])) ?>#recipe-item-<?= (int) $group['id'] ?>" aria-label="Edit" title="Edit"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/></svg><span class="app-sr-only">Edit</span></a>
                                             <form method="post" class="app-inline-form">
                                                 <input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>">
                                                 <input type="hidden" name="id" value="<?= (int) $row['recipe_id'] ?>">
