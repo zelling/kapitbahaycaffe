@@ -119,6 +119,7 @@ require __DIR__ . '/../includes/header.php';
         <a class="app-toggle-link app-archive-button" href="<?= e(BASE_URL) ?>/owner/ingredients.php<?= $archived ? '' : '?archived=1' ?>">
             <?= $archived ? 'Back to active' : 'Archived (' . $archivedCount . ')' ?>
         </a>
+        <button class="app-btn-primary" type="button" data-modal-open="ingredient-form-modal">Add ingredient</button>
     </div>
 
     <?php if (!empty($_SESSION['flash'])): ?>
@@ -127,6 +128,8 @@ require __DIR__ . '/../includes/header.php';
 
     <section class="app-admin-grid">
         <!-- Add / edit form -->
+        <dialog class="app-modal" id="ingredient-form-modal" aria-labelledby="ingredient-form-modal-title"<?php if ($editing || !empty($_SESSION['form_error'])): ?> data-open-on-load data-close-href="<?= e(BASE_URL . '/owner/ingredients.php' . ($archived ? '?archived=1' : '')) ?>"<?php endif; ?>>
+        <button class="app-modal-close" type="button" aria-label="Close" data-modal-close>&times;</button>
         <form method="post" class="app-form-card app-owner-form">
             <input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>">
             <input type="hidden" name="action" value="<?= $editing ? 'edit' : 'add' ?>">
@@ -134,7 +137,7 @@ require __DIR__ . '/../includes/header.php';
                 <input type="hidden" name="id" value="<?= (int) $editing['id'] ?>">
             <?php endif; ?>
 
-            <h2><?= $editing ? 'Edit ingredient' : 'Add ingredient' ?></h2>
+            <h2 id="ingredient-form-modal-title"><?= $editing ? 'Edit ingredient' : 'Add ingredient' ?></h2>
 
             <?php if (!empty($_SESSION['form_error'])): ?>
                 <p class="app-form-error app-owner-form-error" role="alert"><?= e((string) $_SESSION['form_error']); unset($_SESSION['form_error']); ?></p>
@@ -153,11 +156,12 @@ require __DIR__ . '/../includes/header.php';
                 <input name="min_stock_level" type="number" min="0" step="0.001" required value="<?= e((string) ($editing['min_stock_level'] ?? '')) ?>">
             </label>
 
-            <button class="primary-button app-btn-primary" type="submit"><?= $editing ? 'Save changes' : 'Add ingredient' ?></button>
-            <?php if ($editing): ?>
-                <a class="app-cancel-link" href="<?= e(BASE_URL) ?>/owner/ingredients.php">Cancel</a>
-            <?php endif; ?>
+            <div class="app-modal-actions">
+                <button class="primary-button app-btn-primary" type="submit"><?= $editing ? 'Save changes' : 'Add ingredient' ?></button>
+                <button class="app-btn-secondary" type="button" data-modal-close>Cancel</button>
+            </div>
         </form>
+        </dialog>
 
         <!-- Stock list -->
         <section class="app-list-card app-owner-list">
@@ -187,7 +191,7 @@ require __DIR__ . '/../includes/header.php';
                                 </td>
                                 <td>
                                     <a class="app-table-link app-icon-button" href="?edit=<?= (int) $row['id'] ?>" aria-label="Edit" title="Edit"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/></svg><span class="app-sr-only">Edit</span></a>
-                                    <form method="post" class="app-inline-form">
+                                    <form method="post" class="app-inline-form"<?= !$row['is_archived'] ? ' data-archive-confirm data-archive-name="' . e($row['name']) . '"' : '' ?>>
                                         <input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>">
                                         <input type="hidden" name="id" value="<?= (int) $row['id'] ?>">
                                         <input type="hidden" name="action" value="<?= $row['is_archived'] ? 'restore' : 'archive' ?>">
@@ -206,4 +210,5 @@ require __DIR__ . '/../includes/header.php';
         </section>
     </section>
 </main>
+<script src="<?= e(BASE_URL) ?>/assets/js/app-modal.js" defer></script>
 <?php require __DIR__ . '/../includes/footer.php'; ?>

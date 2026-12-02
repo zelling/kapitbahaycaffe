@@ -136,6 +136,7 @@ require __DIR__ . '/../includes/header.php';
         <div>
             <h1>Recipes<span>.</span></h1>
         </div>
+        <button class="app-btn-primary" type="button" data-modal-open="recipe-form-modal">Add recipe row</button>
     </div>
 
     <?php if (!empty($_SESSION['flash'])): ?>
@@ -145,6 +146,8 @@ require __DIR__ . '/../includes/header.php';
     <?php endif; ?>
 
     <section class="app-admin-grid">
+        <dialog class="app-modal" id="recipe-form-modal" aria-labelledby="recipe-form-modal-title"<?php if ($edit || !empty($_SESSION['form_error'])): ?> data-open-on-load data-close-href="<?= e(BASE_URL) ?>/owner/recipes.php"<?php endif; ?>>
+        <button class="app-modal-close" type="button" aria-label="Close" data-modal-close>&times;</button>
         <form method="post" class="app-form-card app-owner-form">
             <input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>">
             <input type="hidden" name="action" value="<?= $edit ? 'edit' : 'add' ?>">
@@ -152,7 +155,7 @@ require __DIR__ . '/../includes/header.php';
                 <input type="hidden" name="id" value="<?= (int) $edit['id'] ?>">
             <?php endif; ?>
 
-            <h2><?= $edit ? 'Edit recipe row' : 'Add recipe row' ?></h2>
+            <h2 id="recipe-form-modal-title"><?= $edit ? 'Edit recipe row' : 'Add recipe row' ?></h2>
 
             <?php if (!empty($_SESSION['form_error'])): ?>
                 <p class="app-form-error app-owner-form-error" role="alert">
@@ -188,8 +191,12 @@ require __DIR__ . '/../includes/header.php';
                 </label>
             </div>
 
-            <button class="primary-button app-btn-primary">Save recipe row</button>
+            <div class="app-modal-actions">
+                <button class="primary-button app-btn-primary">Save recipe row</button>
+                <button class="app-btn-secondary" type="button" data-modal-close>Cancel</button>
+            </div>
         </form>
+        </dialog>
 
         <section class="app-list-card app-owner-list">
             <div class="app-table-wrap app-table-scroll">
@@ -232,4 +239,5 @@ require __DIR__ . '/../includes/header.php';
         </section>
     </section>
 </main>
+<script src="<?= e(BASE_URL) ?>/assets/js/app-modal.js" defer></script>
 <?php require __DIR__ . '/../includes/footer.php'; ?>

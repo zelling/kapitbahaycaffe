@@ -488,6 +488,91 @@
   }
 }
 
+/* ===== 8B-5: MODALS ===== */
+.app-modal {
+  background: var(--app-color-paper);
+  border: 1px solid var(--app-color-line);
+  border-radius: var(--app-radius-card);
+  color: var(--app-color-ink);
+  max-height: 90vh;
+  overflow: auto;
+  padding: var(--app-space-5);
+  width: min(520px, 92vw);
+}
+
+.app-modal::backdrop {
+  background: color-mix(in srgb, var(--app-color-ink) 45%, transparent);
+}
+
+.app-modal-close {
+  align-items: center;
+  background: var(--app-color-paper);
+  border: 1px solid var(--app-color-line);
+  border-radius: var(--app-radius-control);
+  color: var(--app-color-ink);
+  cursor: pointer;
+  display: inline-flex;
+  font-size: 1.25rem;
+  height: 44px;
+  justify-content: center;
+  margin-left: auto;
+  padding: 0;
+  width: 44px;
+}
+
+.app-modal-close:hover {
+  background: var(--app-color-sage);
+}
+
+.app-modal-close:focus-visible {
+  outline: 2px solid var(--app-color-terracotta);
+  outline-offset: 2px;
+}
+
+.app-modal-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--app-space-3);
+  margin-top: var(--app-space-4);
+}
+
+.app-modal-actions .app-btn-primary,
+.app-modal-actions .app-btn-secondary {
+  min-height: 44px;
+}
+
+.app-modal-confirm p {
+  line-height: 1.5;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .app-modal[open] {
+    animation: app-modal-slide-up 180ms ease-out;
+  }
+
+  @keyframes app-modal-slide-up {
+    from {
+      opacity: 0;
+      transform: translateY(16px);
+    }
+
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+}
+
+@media (max-width: 1024px) {
+  .app-modal {
+    border-bottom-left-radius: 0;
+    border-bottom-right-radius: 0;
+    margin: auto auto 0;
+    max-width: 100%;
+    width: 100%;
+  }
+}
+
 /* ===== 09 HOME LAYOUT ===== */
 /* The home page groups welcome content, actions, and decorative art clearly. */
 main.app-home-page {
@@ -1569,5 +1654,308 @@ main.app-home-page {
   .app-pagination-current,
   .app-pagination-disabled {
     padding: 0 var(--app-space-2);
+  }
+}
+
+/* ==========================================================
+   8B-5 FIX 1: LIST CARDS FILL THE ROW AFTER FORM MOVED TO MODAL
+   ========================================================== */
+.app-owner-page .app-list-card {
+  grid-column: 1 / -1;
+  width: 100%;
+  max-width: none;
+  min-width: 0;
+}
+/* ==========================================================
+   8B-5 FIX 2: HEADER BUTTONS GROUPED, PLUS SIGN, RED CLOSE
+   ========================================================== */
+.app-owner-page .app-page-heading {
+  gap: 12px;
+}
+
+.app-owner-page .app-page-heading > .app-archive-button {
+  margin-left: auto;
+}
+
+.app-owner-page .app-page-heading > :not(.app-archive-button) + [data-modal-open] {
+  margin-left: auto;
+}
+
+.app-owner-page .app-page-heading > [data-modal-open]::before {
+  content: "+";
+  margin-right: 8px;
+  font-size: 1.25em;
+  line-height: 1;
+}
+
+.app-modal .app-modal-close {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 1;
+  color: rgb(185, 50, 40);
+  border-color: rgb(185, 50, 40);
+  font-size: 1.5rem;
+}
+
+/* ==========================================================
+   8B-5 FIX 3: FLAT MODAL (NO NESTED CARD) AND OPEN ANIMATION
+   ========================================================== */
+.app-modal {
+  padding: 28px 24px 24px;
+}
+
+.app-modal .app-form-card {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  background: transparent;
+}
+
+.app-modal .app-form-card h2 {
+  padding-right: 56px;
+}
+
+@keyframes app-modal-pop {
+  from { opacity: 0; transform: translateY(16px) scale(0.97); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes app-modal-sheet {
+  from { transform: translateY(100%); }
+  to { transform: none; }
+}
+
+@keyframes app-modal-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .app-modal[open] {
+    animation: app-modal-pop 220ms ease-out;
+  }
+
+  .app-modal[open]::backdrop {
+    animation: app-modal-fade 220ms ease-out;
+  }
+}
+
+@media (max-width: 1024px) and (prefers-reduced-motion: no-preference) {
+  .app-modal[open] {
+    animation: app-modal-sheet 260ms ease-out;
+  }
+}
+
+/* ==========================================================
+   8B-5 FIX 4: ADD BUTTON IS A PLUS-ONLY SQUARE, SAME HEIGHT
+   ========================================================== */
+.app-owner-page .app-page-heading > .app-archive-button {
+  min-height: 44px;
+  box-sizing: border-box;
+}
+
+.app-owner-page .app-page-heading > [data-modal-open] {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: 44px;
+  min-width: 44px;
+  height: 44px;
+  min-height: 44px;
+  padding: 0;
+  font-size: 0;
+}
+
+.app-owner-page .app-page-heading > [data-modal-open]::before {
+  margin: 0;
+  font-size: 1.75rem;
+  font-weight: 400;
+  line-height: 1;
+}
+
+/* ==========================================================
+   8B-5 FIX 5: UNIFORM HEADER BUTTONS
+   ========================================================== */
+.app-owner-page .app-page-heading {
+  align-items: center;
+  gap: 8px;
+}
+
+.app-owner-page .app-page-heading > .app-archive-button,
+.app-owner-page .app-page-heading > [data-modal-open] {
+  box-sizing: border-box;
+  height: 44px;
+  min-height: 44px;
+  margin-top: 0;
+  margin-bottom: 0;
+  border-width: 1px;
+  border-style: solid;
+  border-radius: 8px;
+  line-height: 1;
+}
+
+.app-owner-page .app-page-heading > .app-archive-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 16px;
+}
+
+.app-owner-page .app-page-heading > [data-modal-open] {
+  border-color: transparent;
+}
+/* ==========================================================
+   8B-5 FIX 6: MOBILE HEADER ROW
+   ========================================================== */
+@media (max-width: 640px) {
+  .app-owner-page .app-page-heading {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 12px;
+  }
+
+  .app-owner-page .app-page-heading > div {
+    flex: 1 1 100%;
+    text-align: left;
+  }
+
+  .app-owner-page .app-page-heading > .app-archive-button {
+    margin-left: 0;
+    margin-right: auto;
+  }
+
+  .app-owner-page .app-page-heading > [data-modal-open] {
+    margin-left: auto;
+  }
+}
+
+/* ==========================================================
+   8B-5 FIX 7: MOBILE HEADER ROW AND CENTERED PLUS
+   ========================================================== */
+.app-owner-page .app-page-heading > [data-modal-open] {
+  color: var(--app-color-paper);
+}
+
+.app-owner-page .app-page-heading > [data-modal-open]::before {
+  background:
+    linear-gradient(currentColor, currentColor) center / 100% 2px no-repeat,
+    linear-gradient(currentColor, currentColor) center / 2px 100% no-repeat;
+  content: "";
+  display: block;
+  font-size: 0;
+  height: 18px;
+  margin: 0;
+  width: 18px;
+}
+
+@media (max-width: 640px) {
+  .app-owner-page .app-page-heading {
+    align-items: center;
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: flex-start;
+  }
+
+  .app-owner-page .app-page-heading > div {
+    flex: 1 1 100%;
+    text-align: left;
+  }
+
+  .app-owner-page .app-page-heading h1,
+  .app-owner-page .app-page-heading h2 {
+    text-align: left;
+  }
+
+  .app-owner-page .app-page-heading > .app-archive-button {
+    margin-left: auto;
+    margin-right: 0;
+  }
+
+  .app-owner-page .app-page-heading > [data-modal-open] {
+    margin-left: 0;
+  }
+}
+
+
+/* ===== 21 STEPPER GLYPH CENTERING ===== */
+/* Keep the plus and minus glyphs centered inside their sage squares. */
+.app-sales-summary .app-sale-stepper button {
+  align-items: center;
+  display: inline-flex;
+  justify-content: center;
+  line-height: 1;
+  padding: 0;
+  text-align: center;
+}
+
+.app-sales-menu .app-sales-add-button {
+  align-items: center;
+  display: inline-flex;
+  justify-content: center;
+  line-height: 1;
+  padding-block: 0;
+}
+
+
+/* ===== 21 ADD BUTTON CENTERING ===== */
+main.app-owner-page .app-page-heading > button[data-modal-open]::before {
+  display: block;
+  inset: auto;
+  line-height: 1;
+  margin: 0;
+  position: static;
+  transform: none;
+}
+
+main.app-owner-page .app-page-heading > button[data-modal-open] {
+  align-items: center;
+  display: inline-flex;
+  justify-content: center;
+  padding: 0;
+  text-indent: 0;
+}
+
+/* ==========================================================
+   8B-5 FIX 8: MANUAL NUDGE FOR THE PLUS ICON
+   ========================================================== */
+main.app-owner-page .app-page-heading > button[data-modal-open]::before {
+  position: relative;
+  left: 4px;
+}
+
+/* ==========================================================
+   8B-5 FIX 9: TABLET HEADER ROW
+   ========================================================== */
+@media (min-width: 641px) and (max-width: 1024px) {
+  main.app-owner-page .app-page-heading {
+    align-items: center;
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: flex-start;
+    text-align: left;
+  }
+
+  main.app-owner-page .app-page-heading > div {
+    flex: 1 1 auto;
+    text-align: left;
+  }
+
+  main.app-owner-page .app-page-heading h1,
+  main.app-owner-page .app-page-heading h2 {
+    text-align: left;
+  }
+
+  main.app-owner-page .app-page-heading > .app-archive-button {
+    margin-left: auto;
+  }
+
+  main.app-owner-page .app-page-heading > button[data-modal-open] {
+    margin-left: 0;
   }
 }
