@@ -16,11 +16,16 @@ function recipe_redirect(string $message): never
 function recipe_add_redirect(string $message, int $page, int $menuItemId): never
 {
     $_SESSION['flash'] = $message;
-    $query = http_build_query([
+    $returnQ = trim((string) ($_POST['return_q'] ?? ''));
+    $returnQ = substr($returnQ, 0, 100);
+    $query = [
         'page' => $page,
         'open' => $menuItemId,
-    ]);
-    redirect('/owner/recipes.php?' . $query);
+    ];
+    if ($returnQ !== '') {
+        $query['q'] = $returnQ;
+    }
+    redirect('/owner/recipes.php?' . http_build_query($query));
 }
 
 // Preserve submitted rows when validation returns the owner to the add dialog.
@@ -37,12 +42,17 @@ function recipe_add_error(
         'ingredient_ids' => $ingredientIds,
         'quantities' => $quantities,
     ];
-    $query = http_build_query([
+    $returnQ = trim((string) ($_POST['return_q'] ?? ''));
+    $returnQ = substr($returnQ, 0, 100);
+    $query = [
         'page' => $page,
         'open' => $menuItemId,
         'add' => 1,
-    ]);
-    redirect('/owner/recipes.php?' . $query);
+    ];
+    if ($returnQ !== '') {
+        $query['q'] = $returnQ;
+    }
+    redirect('/owner/recipes.php?' . http_build_query($query));
 }
 
 // Handle recipe creation, editing, and removal before producing page output.
@@ -380,7 +390,17 @@ $formRowCount = max(1, max(count($formIngredientIds), count($formQuantities)));
 
 $menus = $pdo->query('SELECT id, name FROM menu_items WHERE is_archived = 0 ORDER BY name')->fetchAll();
 $ingredients = $pdo->query('SELECT id, name, unit FROM ingredients WHERE is_archived = 0 ORDER BY name')->fetchAll();
-$countStatement = $pdo->prepare('SELECT COUNT(*) FROM menu_items WHERE is_archived = 0');
+$q = trim((string) ($_GET['q'] ?? ''));
+$q = substr($q, 0, 100);
+$likeTerm = str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], $q);
+$where = 'is_archived = 0';
+if ($q !== '') {
+    $where .= " AND name LIKE :search_name ESCAPE '\\\\'";
+}
+$countStatement = $pdo->prepare('SELECT COUNT(*) FROM menu_items WHERE ' . $where);
+if ($q !== '') {
+    $countStatement->bindValue(':search_name', '%' . $likeTerm . '%');
+}
 $countStatement->execute();
 $totalMenuItems = (int) $countStatement->fetchColumn();
 $page = app_page_number($totalMenuItems, PAGE_SIZE);
@@ -392,7 +412,7 @@ $statement = $pdo->prepare(
      FROM (
          SELECT id, name
          FROM menu_items
-         WHERE is_archived = 0
+         WHERE ' . $where . '
          ORDER BY name
          LIMIT :limit OFFSET :offset
      ) m
@@ -402,6 +422,9 @@ $statement = $pdo->prepare(
 );
 $statement->bindValue(':limit', PAGE_SIZE, PDO::PARAM_INT);
 $statement->bindValue(':offset', $offset, PDO::PARAM_INT);
+if ($q !== '') {
+    $statement->bindValue(':search_name', '%' . $likeTerm . '%');
+}
 $statement->execute();
 $rows = $statement->fetchAll();
 $recipeGroups = [];
@@ -421,6 +444,7 @@ foreach ($rows as $row) {
 }
 $openMenuItemId = (int) ($edit['menu_item_id'] ?? $_GET['open'] ?? 0);
 $closeQuery = $page > 1 ? '?page=' . $page : '';
+$paginationQuery = $q !== '' ? ['q' => $q] : [];
 
 $page_title = 'Recipes';
 $theme = 'owner';
@@ -464,6 +488,7 @@ require __DIR__ . '/../includes/header.php';
             <?php else: ?>
                 <input type="hidden" name="page" value="<?= $page ?>">
             <?php endif; ?>
+            <input type="hidden" name="return_q" value="<?= e($q ?? '') ?>">
 
             <h2 id="recipe-form-modal-title"><?= $edit ? 'Edit recipe row' : 'Add recipe' ?></h2>
 
@@ -560,6 +585,18 @@ require __DIR__ . '/../includes/header.php';
         </form>
         </dialog>
 
+        <form method="get" class="app-menu-search">
+            <div class="app-menu-search-field">
+                <label class="app-menu-search-label" for="recipe-search">Search by menu item</label>
+                <input class="app-menu-search-input" id="recipe-search" name="q" type="search"
+                    maxlength="100" value="<?= e($q) ?>">
+            </div>
+            <div class="app-menu-search-actions">
+                <button class="app-btn-primary" type="submit">Search</button>
+                <?php if ($q !== ''): ?><a class="app-menu-search-clear" href="<?= e(BASE_URL) ?>/owner/recipes.php">Clear</a><?php endif; ?>
+            </div>
+        </form>
+
         <section class="app-list-card app-owner-list">
             <?php foreach ($recipeGroups as $group): ?>
                 <details class="app-recipe-group"<?= (int) $group['id'] === $openMenuItemId ? ' open' : '' ?>>
@@ -606,7 +643,7 @@ require __DIR__ . '/../includes/header.php';
             <?php if ($recipeGroups === []): ?>
                 <p class="app-empty-state app-owner-empty">No menu items are available.</p>
             <?php endif; ?>
-            <?php app_render_pagination($page, $pages, []); ?>
+            <?php app_render_pagination($page, $pages, $paginationQuery); ?>
         </section>
     </section>
 </main>
