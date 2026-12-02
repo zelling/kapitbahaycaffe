@@ -26,6 +26,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $id = (int) ($_POST['id'] ?? 0);
     $returnArchived = ($_POST['return_archived'] ?? '') === '1';
     $returnPage = (int) ($_POST['return_page'] ?? 0);
+    $returnQ = trim((string) ($_POST['return_q'] ?? ''));
+    $returnQ = substr($returnQ, 0, 100);
 
     // Reject tampered actions before they can fall through to an insert.
     if (!in_array($action, ['add', 'edit', 'archive', 'restore', 'availability'], true)) {
@@ -51,6 +53,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             }
             if ($returnCategory > 0) {
                 $returnQuery['category'] = $returnCategory;
+            }
+            if ($returnQ !== '') {
+                $returnQuery['q'] = $returnQ;
             }
             if ($returnPage >= 2) {
                 $returnQuery['page'] = $returnPage;
@@ -118,16 +123,27 @@ if (isset($_GET['edit'])) {
 
 $showArchived = isset($_GET['archived']);
 $selectedCategory = (int) ($_GET['category'] ?? 0);
+$q = trim((string) ($_GET['q'] ?? ''));
+$q = substr($q, 0, 100);
+$likeTerm = str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], $q);
 $categories = $pdo->query('SELECT id, name FROM categories WHERE is_archived = 0 ORDER BY name')->fetchAll();
 $where = $showArchived ? 'm.is_archived = 1' : 'm.is_archived = 0';
 if ($selectedCategory > 0) {
     $where .= ' AND m.category_id = :category_id';
+}
+if ($q !== '') {
+    $where .= " AND (m.name LIKE :search_name ESCAPE '\\\\'"
+        . " OR m.description LIKE :search_description ESCAPE '\\\\')";
 }
 $countStatement = $pdo->prepare(
     'SELECT COUNT(*) FROM menu_items m JOIN categories c ON c.id = m.category_id WHERE ' . $where
 );
 if ($selectedCategory > 0) {
     $countStatement->bindValue(':category_id', $selectedCategory, PDO::PARAM_INT);
+}
+if ($q !== '') {
+    $countStatement->bindValue(':search_name', '%' . $likeTerm . '%');
+    $countStatement->bindValue(':search_description', '%' . $likeTerm . '%');
 }
 $countStatement->execute();
 $totalItems = (int) $countStatement->fetchColumn();
@@ -140,6 +156,10 @@ $statement = $pdo->prepare($sql);
 if ($selectedCategory > 0) {
     $statement->bindValue(':category_id', $selectedCategory, PDO::PARAM_INT);
 }
+if ($q !== '') {
+    $statement->bindValue(':search_name', '%' . $likeTerm . '%');
+    $statement->bindValue(':search_description', '%' . $likeTerm . '%');
+}
 $statement->bindValue(':limit', PAGE_SIZE, PDO::PARAM_INT);
 $statement->bindValue(':offset', $offset, PDO::PARAM_INT);
 $statement->execute();
@@ -147,6 +167,38 @@ $menuItems = $statement->fetchAll();
 $archivedCount = (int) $pdo->query(
     'SELECT COUNT(*) FROM menu_items WHERE is_archived = 1'
 )->fetchColumn();
+$baseQuery = [];
+if ($showArchived) {
+    $baseQuery['archived'] = 1;
+}
+if ($q !== '') {
+    $baseQuery['q'] = $q;
+}
+$viewQuery = $baseQuery;
+if ($selectedCategory > 0) {
+    $viewQuery['category'] = $selectedCategory;
+}
+$everythingUrl = BASE_URL . '/owner/menu.php';
+if ($baseQuery !== []) {
+    $everythingUrl .= '?' . http_build_query($baseQuery);
+}
+$toggleQuery = $viewQuery;
+if ($showArchived) {
+    unset($toggleQuery['archived']);
+} else {
+    $toggleQuery['archived'] = 1;
+}
+$toggleUrl = BASE_URL . '/owner/menu.php';
+if ($toggleQuery !== []) {
+    $toggleUrl .= '?' . http_build_query($toggleQuery);
+}
+$clearQuery = $viewQuery;
+unset($clearQuery['q']);
+$clearUrl = BASE_URL . '/owner/menu.php';
+if ($clearQuery !== []) {
+    $clearUrl .= '?' . http_build_query($clearQuery);
+}
+$paginationQuery = $viewQuery;
 
 $page_title = 'Menu';
 $theme = 'owner';
@@ -165,10 +217,10 @@ require __DIR__ . '/../includes/header.php';
                 echo 'Menu management';
             }
         ?><span>.</span></h2></div>
-        <a class="app-toggle-link app-archive-button" href="<?= e(BASE_URL) ?>/owner/menu.php<?= $showArchived ? '' : '?archived=1' ?>"><?= $showArchived ? 'Back to active' : 'Archived (' . $archivedCount . ')' ?></a>
+        <a class="app-toggle-link app-archive-button" href="<?= e($toggleUrl) ?>"><?= $showArchived ? 'Back to active' : 'Archived (' . $archivedCount . ')' ?></a>
         <button class="app-btn-primary" type="button" data-modal-open="menu-form-modal">Add menu item</button>
     </div>
-    <div class="app-menu-controls"><nav class="category-row" aria-label="Filter menu categories"><a class="category-pill<?= $selectedCategory === 0 ? ' active' : '' ?>" href="<?= e(BASE_URL) ?>/owner/menu.php">Everything</a><?php foreach ($categories as $category): ?><a class="category-pill<?= $selectedCategory === (int) $category['id'] ? ' active' : '' ?>" href="<?= e(BASE_URL) ?>/owner/menu.php?category=<?= (int) $category['id'] ?>"><?= e($category['name']) ?></a><?php endforeach; ?></nav></div>
+    <div class="app-menu-controls"><nav class="category-row" aria-label="Filter menu categories"><a class="category-pill<?= $selectedCategory === 0 ? ' active' : '' ?>" href="<?= e($everythingUrl) ?>">Everything</a><?php foreach ($categories as $category): ?><a class="category-pill<?= $selectedCategory === (int) $category['id'] ? ' active' : '' ?>" href="<?= e(BASE_URL . '/owner/menu.php?' . http_build_query(array_merge($baseQuery, ['category' => (int) $category['id']]))) ?>"><?= e($category['name']) ?></a><?php endforeach; ?></nav></div>
     <?php if (!empty($_SESSION['flash'])): ?><p class="app-message app-message-success"><?= e((string) $_SESSION['flash']); unset($_SESSION['flash']); ?></p><?php endif; ?>
 
     <dialog class="app-modal" id="menu-form-modal" aria-labelledby="menu-form-modal-title"<?php if ($editingItem || !empty($_SESSION['form_error'])): ?> data-open-on-load data-close-href="<?= e(BASE_URL . '/owner/menu.php' . ($showArchived || $selectedCategory > 0 ? '?' . http_build_query(array_filter(['archived' => $showArchived ? 1 : null, 'category' => $selectedCategory ?: null])) : '')) ?>"<?php endif; ?>>
@@ -189,6 +241,19 @@ require __DIR__ . '/../includes/header.php';
     </form>
     </dialog>
 
+    <form method="get" class="app-menu-search">
+        <div class="app-menu-search-field">
+            <label class="app-menu-search-label" for="menu-search">Search menu items</label>
+            <input class="app-menu-search-input" id="menu-search" name="q" type="search"
+                maxlength="100" value="<?= e($q) ?>">
+        </div>
+        <?php if ($showArchived): ?><input type="hidden" name="archived" value="1"><?php endif; ?>
+        <?php if ($selectedCategory > 0): ?><input type="hidden" name="category" value="<?= (int) $selectedCategory ?>"><?php endif; ?>
+        <div class="app-menu-search-actions">
+            <button class="app-btn-primary" type="submit">Search</button>
+            <?php if ($q !== ''): ?><a class="app-menu-search-clear" href="<?= e($clearUrl) ?>">Clear</a><?php endif; ?>
+        </div>
+    </form>
     <section class="app-menu-list app-owner-list">
         <div class="product-grid">
         <?php foreach ($menuItems as $item): ?>
@@ -248,6 +313,7 @@ require __DIR__ . '/../includes/header.php';
             value="<?= $item['is_archived'] ? 'restore' : 'archive' ?>">
         <input type="hidden" name="return_archived" value="<?= $showArchived ? '1' : '0' ?>">
         <input type="hidden" name="return_page" value="<?= (int) $page ?>">
+        <input type="hidden" name="return_q" value="<?= e($q) ?>">
         <button
             class="app-menu-action app-icon-button<?= $item['is_archived']
                 ? '' : ' app-icon-danger' ?>"
@@ -286,8 +352,7 @@ require __DIR__ . '/../includes/header.php';
             view.' ?>
         </p>
         <?php endif; ?>
-        <?php app_render_pagination($page, $pages, array_filter(['archived' => $showArchived ? 1
-            : null, 'category' => $selectedCategory ?: null])); ?>
+        <?php app_render_pagination($page, $pages, $paginationQuery); ?>
         </section>
 </main>
 <script src="<?= e(BASE_URL) ?>/assets/js/app-menu-toggle.js" defer></script>

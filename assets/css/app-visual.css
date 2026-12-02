@@ -2169,3 +2169,45 @@ main.app-owner-page .app-page-heading > button[data-modal-open]::before {
   display: inline-block;
   margin-bottom: 10px;
 }
+
+/* ===== 8B-13 SEARCH BOX ===== */
+.app-menu-search {
+  align-items: end;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 0 0 16px;
+}
+
+.app-menu-search-field {
+  display: flex;
+  flex: 1 1 260px;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.app-menu-search-label {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+
+.app-menu-search-input {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  min-height: 42px;
+  padding: 0 12px;
+}
+
+.app-menu-search-actions {
+  align-items: center;
+  display: flex;
+  gap: 10px;
+}
+
+.app-menu-search-clear {
+  color: var(--ink);
+  font-size: 12px;
+}
