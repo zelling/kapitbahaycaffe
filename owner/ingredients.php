@@ -6,10 +6,14 @@ require_once __DIR__ . '/../includes/pagination.php';
 require_role('owner');
 
 // Store a success message and return to the ingredient list.
-function ingredient_go(string $message): never
+function ingredient_go(string $message, array $query = []): never
 {
     $_SESSION['flash'] = $message;
-    redirect('/owner/ingredients.php');
+    $location = '/owner/ingredients.php';
+    if ($query !== []) {
+        $location .= '?' . http_build_query($query);
+    }
+    redirect($location);
 }
 
 // Handle ingredient creation, editing, archiving, and restoration before output.
@@ -21,12 +25,24 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     $action = (string) ($_POST['action'] ?? '');
     $id = (int) ($_POST['id'] ?? 0);
+    $returnArchived = ($_POST['return_archived'] ?? '') === '1';
+    $returnPage = (int) ($_POST['return_page'] ?? 0);
 
     // Archive or restore: cast the flag to int so MySQL never receives ''.
     if (in_array($action, ['archive', 'restore'], true)) {
         $statement = $pdo->prepare('UPDATE ingredients SET is_archived = :archived WHERE id = :id');
         $statement->execute(['archived' => (int) ($action === 'archive'), 'id' => $id]);
-        ingredient_go($action === 'archive' ? 'Ingredient archived.' : 'Ingredient restored.');
+        $returnQuery = [];
+        if ($returnArchived) {
+            $returnQuery['archived'] = 1;
+        }
+        if ($returnPage >= 2) {
+            $returnQuery['page'] = $returnPage;
+        }
+        ingredient_go(
+            $action === 'archive' ? 'Ingredient archived.' : 'Ingredient restored.',
+            $returnQuery
+        );
     }
 
     // Only add and edit are valid from here on.
@@ -201,6 +217,8 @@ require __DIR__ . '/../includes/header.php';
                                         <input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>">
                                         <input type="hidden" name="id" value="<?= (int) $row['id'] ?>">
                                         <input type="hidden" name="action" value="<?= $row['is_archived'] ? 'restore' : 'archive' ?>">
+    <input type="hidden" name="return_archived" value="<?= $archived ? '1' : '0' ?>">
+    <input type="hidden" name="return_page" value="<?= (int) $page ?>">
                                         <button class="app-table-link app-icon-button<?= $row['is_archived'] ? '' : ' app-icon-danger' ?>" type="submit" aria-label="<?= $row['is_archived'] ? 'Restore' : 'Archive' ?>" title="<?= $row['is_archived'] ? 'Restore' : 'Archive' ?>"><?php if ($row['is_archived']): ?><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg><?php else: ?><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect width="20" height="5" x="2" y="3" rx="1"/><path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8"/><path d="M10 12h4"/></svg><?php endif; ?><span class="app-sr-only"><?= $row['is_archived'] ? 'Restore' : 'Archive' ?></span></button>
                                     </form>
                                 </td>

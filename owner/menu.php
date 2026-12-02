@@ -5,10 +5,14 @@ require_once __DIR__ . '/../includes/auth.php';
 require_once __DIR__ . '/../includes/pagination.php';
 require_role('owner');
 
-function menu_redirect(string $message): never
+function menu_redirect(string $message, array $query = []): never
 {
     $_SESSION['flash'] = $message;
-    redirect('/owner/menu.php');
+    $location = '/owner/menu.php';
+    if ($query !== []) {
+        $location .= '?' . http_build_query($query);
+    }
+    redirect($location);
 }
 
 // Handle all menu mutations before any output.
@@ -20,6 +24,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     $action = (string) ($_POST['action'] ?? '');
     $id = (int) ($_POST['id'] ?? 0);
+    $returnArchived = ($_POST['return_archived'] ?? '') === '1';
+    $returnPage = (int) ($_POST['return_page'] ?? 0);
 
     // Reject tampered actions before they can fall through to an insert.
     if (!in_array($action, ['add', 'edit', 'archive', 'restore', 'availability'], true)) {
@@ -36,6 +42,20 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             && ($_SERVER['HTTP_X_REQUESTED_WITH'] ?? '') === 'fetch') {
             http_response_code(204);
             exit;
+        }
+        if ($action === 'archive' || $action === 'restore') {
+            $returnQuery = [];
+            $returnCategory = (int) ($_GET['category'] ?? 0);
+            if ($returnArchived) {
+                $returnQuery['archived'] = 1;
+            }
+            if ($returnCategory > 0) {
+                $returnQuery['category'] = $returnCategory;
+            }
+            if ($returnPage >= 2) {
+                $returnQuery['page'] = $returnPage;
+            }
+            menu_redirect('Menu item updated.', $returnQuery);
         }
         menu_redirect('Menu item updated.');
     }
@@ -169,7 +189,109 @@ require __DIR__ . '/../includes/header.php';
     </form>
     </dialog>
 
-    <section class="app-menu-list app-owner-list"><div class="product-grid"><?php foreach ($menuItems as $item): ?><article class="product-card"><div class="product-photo app-menu-photo"<?php if (!empty($item['image_url'])): ?> style="background-image: url('<?= e($item['image_url']) ?>')"<?php endif; ?>><span class="product-tag"><?= e($item['category_name']) ?></span></div><div class="product-body"><div class="product-title-row"><h3><?= e($item['name']) ?></h3><span class="product-price"><?= e(peso($item['price'])) ?></span></div><p><?= e($item['description'] ?? 'No description.') ?></p><div class="product-bottom"><small><?= $item['is_archived'] ? 'Archived' : ($item['is_available'] ? 'Available' : 'Unavailable') ?></small><div class="app-menu-actions"><a class="app-menu-action app-icon-button" href="?edit=<?= (int) $item['id'] ?>" aria-label="Edit" title="Edit"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/></svg><span class="app-sr-only">Edit</span></a><form method="post"><input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>"><input type="hidden" name="id" value="<?= (int) $item['id'] ?>"><input type="hidden" name="action" value="availability"><input type="hidden" name="is_available" value="<?= $item['is_available'] ? '0' : '1' ?>"><button class="app-menu-action app-switch" type="submit" role="switch" aria-checked="<?= $item['is_available'] ? 'true' : 'false' ?>" aria-label="Available for sale"><span class="app-switch-knob" aria-hidden="true"></span><span class="app-sr-only"><?= $item['is_available'] ? 'N/A' : 'Available' ?></span></button></form><form method="post"<?= !$item['is_archived'] ? ' data-archive-confirm data-archive-name="' . e($item['name']) . '"' : '' ?>><input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>"><input type="hidden" name="id" value="<?= (int) $item['id'] ?>"><input type="hidden" name="action" value="<?= $item['is_archived'] ? 'restore' : 'archive' ?>"><button class="app-menu-action app-icon-button<?= $item['is_archived'] ? '' : ' app-icon-danger' ?>" type="submit" aria-label="<?= $item['is_archived'] ? 'Restore' : 'Archive' ?>" title="<?= $item['is_archived'] ? 'Restore' : 'Archive' ?>"><?php if ($item['is_archived']): ?><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg><?php else: ?><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect width="20" height="5" x="2" y="3" rx="1"/><path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8"/><path d="M10 12h4"/></svg><?php endif; ?><span class="app-sr-only"><?= $item['is_archived'] ? 'Restore' : 'Archive' ?></span></button></form></div></div></div></article><?php endforeach; ?></div><?php if ($menuItems === []): ?><p class="app-empty-state app-owner-empty"><?= $showArchived ? 'No archived menu items.' : 'No menu items are available for this view.' ?></p><?php endif; ?><?php app_render_pagination($page, $pages, array_filter(['archived' => $showArchived ? 1 : null, 'category' => $selectedCategory ?: null])); ?></section>
+    <section class="app-menu-list app-owner-list">
+        <div class="product-grid">
+        <?php foreach ($menuItems as $item): ?>
+        <article class="product-card">
+        <div class="product-photo app-menu-photo"<?php if (!empty($item['image_url'])): ?>
+            style="background-image: url('<?= e($item['image_url']) ?>')"<?php endif; ?>>
+        <span class="product-tag">
+        <?= e($item['category_name']) ?>
+        </span>
+        </div>
+        <div class="product-body">
+        <div class="product-title-row">
+        <h3>
+        <?= e($item['name']) ?>
+        </h3>
+        <span class="product-price">
+        <?= e(peso($item['price'])) ?>
+        </span>
+        </div>
+        <p>
+        <?= e($item['description'] ?? 'No description.') ?>
+        </p>
+        <div class="product-bottom">
+        <small>
+        <?= $item['is_archived'] ? 'Archived' : ($item['is_available'] ? 'Available' :
+            'Unavailable') ?>
+        </small>
+        <div class="app-menu-actions">
+        <a class="app-menu-action app-icon-button" href="?edit=<?= (int) $item['id'] ?>"
+            aria-label="Edit" title="Edit">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+            stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"
+            focusable="false">
+        <path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/>
+        <path d="m15 5 4 4"/>
+        </svg>
+        <span class="app-sr-only">Edit</span>
+        </a>
+        <form method="post">
+        <input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>">
+        <input type="hidden" name="id" value="<?= (int) $item['id'] ?>">
+        <input type="hidden" name="action" value="availability">
+        <input type="hidden" name="is_available" value="<?= $item['is_available'] ? '0' : '1' ?>">
+        <button class="app-menu-action app-switch" type="submit" role="switch"
+            aria-checked="<?= $item['is_available'] ? 'true' : 'false' ?>"
+            aria-label="Available for sale">
+        <span class="app-switch-knob" aria-hidden="true">
+        </span>
+        <span class="app-sr-only">
+        <?= $item['is_available'] ? 'N/A' : 'Available' ?>
+        </span>
+        </button>
+        </form>
+        <form method="post"<?= !$item['is_archived']
+            ? ' data-archive-confirm data-archive-name="'
+            . e($item['name']) . '"' : '' ?>>
+        <input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>">
+        <input type="hidden" name="id" value="<?= (int) $item['id'] ?>">
+        <input type="hidden" name="action"
+            value="<?= $item['is_archived'] ? 'restore' : 'archive' ?>">
+        <input type="hidden" name="return_archived" value="<?= $showArchived ? '1' : '0' ?>">
+        <input type="hidden" name="return_page" value="<?= (int) $page ?>">
+        <button
+            class="app-menu-action app-icon-button<?= $item['is_archived']
+                ? '' : ' app-icon-danger' ?>"
+            type="submit" aria-label="<?= $item['is_archived'] ? 'Restore' : 'Archive' ?>"
+            title="<?= $item['is_archived'] ? 'Restore' : 'Archive' ?>">
+        <?php if ($item['is_archived']): ?>
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+            stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"
+            focusable="false">
+        <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
+        <path d="M3 3v5h5"/>
+        </svg>
+        <?php else: ?>
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+            stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"
+            focusable="false">
+        <rect width="20" height="5" x="2" y="3" rx="1"/>
+        <path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8"/>
+        <path d="M10 12h4"/>
+        </svg>
+        <?php endif; ?>
+        <span class="app-sr-only">
+        <?= $item['is_archived'] ? 'Restore' : 'Archive' ?>
+        </span>
+        </button>
+        </form>
+        </div>
+        </div>
+        </div>
+        </article>
+        <?php endforeach; ?>
+        </div>
+        <?php if ($menuItems === []): ?>
+        <p class="app-empty-state app-owner-empty">
+        <?= $showArchived ? 'No archived menu items.' : 'No menu items are available for this
+            view.' ?>
+        </p>
+        <?php endif; ?>
+        <?php app_render_pagination($page, $pages, array_filter(['archived' => $showArchived ? 1
+            : null, 'category' => $selectedCategory ?: null])); ?>
+        </section>
 </main>
 <script src="<?= e(BASE_URL) ?>/assets/js/app-menu-toggle.js" defer></script>
 <script src="<?= e(BASE_URL) ?>/assets/js/app-modal.js" defer></script>
