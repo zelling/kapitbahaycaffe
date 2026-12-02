@@ -27,6 +27,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $id = (int) ($_POST['id'] ?? 0);
     $returnArchived = ($_POST['return_archived'] ?? '') === '1';
     $returnPage = (int) ($_POST['return_page'] ?? 0);
+    $returnQ = trim((string) ($_POST['return_q'] ?? ''));
+    $returnQ = substr($returnQ, 0, 100);
 
     // Archive or restore: cast the flag to int so MySQL never receives ''.
     if (in_array($action, ['archive', 'restore'], true)) {
@@ -38,6 +40,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
         if ($returnPage >= 2) {
             $returnQuery['page'] = $returnPage;
+        }
+        if ($returnQ !== '') {
+            $returnQuery['q'] = $returnQ;
         }
         ingredient_go(
             $action === 'archive' ? 'Ingredient archived.' : 'Ingredient restored.',
@@ -102,8 +107,17 @@ if (isset($_GET['edit'])) {
     $editing = $statement->fetch() ?: null;
 }
 $archived = isset($_GET['archived']);
+$q = trim((string) ($_GET['q'] ?? ''));
+$q = substr($q, 0, 100);
+$likeTerm = str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], $q);
 $where = $archived ? 'is_archived = 1' : 'is_archived = 0';
+if ($q !== '') {
+    $where .= " AND name LIKE :search_name ESCAPE '\\\\'";
+}
 $countStatement = $pdo->prepare('SELECT COUNT(*) FROM ingredients WHERE ' . $where);
+if ($q !== '') {
+    $countStatement->bindValue(':search_name', '%' . $likeTerm . '%');
+}
 $countStatement->execute();
 $totalItems = (int) $countStatement->fetchColumn();
 $page = app_page_number($totalItems, PAGE_SIZE);
@@ -114,11 +128,38 @@ $statement = $pdo->prepare(
 );
 $statement->bindValue(':limit', PAGE_SIZE, PDO::PARAM_INT);
 $statement->bindValue(':offset', $offset, PDO::PARAM_INT);
+if ($q !== '') {
+    $statement->bindValue(':search_name', '%' . $likeTerm . '%');
+}
 $statement->execute();
 $rows = $statement->fetchAll();
 $archivedCount = (int) $pdo->query(
     'SELECT COUNT(*) FROM ingredients WHERE is_archived = 1'
 )->fetchColumn();
+$baseQuery = [];
+if ($archived) {
+    $baseQuery['archived'] = 1;
+}
+if ($q !== '') {
+    $baseQuery['q'] = $q;
+}
+$toggleQuery = $baseQuery;
+if ($archived) {
+    unset($toggleQuery['archived']);
+} else {
+    $toggleQuery['archived'] = 1;
+}
+$toggleUrl = BASE_URL . '/owner/ingredients.php';
+if ($toggleQuery !== []) {
+    $toggleUrl .= '?' . http_build_query($toggleQuery);
+}
+$clearQuery = $baseQuery;
+unset($clearQuery['q']);
+$clearUrl = BASE_URL . '/owner/ingredients.php';
+if ($clearQuery !== []) {
+    $clearUrl .= '?' . http_build_query($clearQuery);
+}
+$paginationQuery = $baseQuery;
 $page_title = 'Ingredients';
 $theme = 'owner';
 require __DIR__ . '/../includes/header.php';
@@ -138,7 +179,7 @@ require __DIR__ . '/../includes/header.php';
                 }
             ?><span>.</span></h1>
         </div>
-        <a class="app-toggle-link app-archive-button" href="<?= e(BASE_URL) ?>/owner/ingredients.php<?= $archived ? '' : '?archived=1' ?>">
+        <a class="app-toggle-link app-archive-button" href="<?= e($toggleUrl) ?>">
             <?= $archived ? 'Back to active' : 'Archived (' . $archivedCount . ')' ?>
         </a>
         <button class="app-btn-primary" type="button" data-modal-open="ingredient-form-modal">Add ingredient</button>
@@ -185,6 +226,19 @@ require __DIR__ . '/../includes/header.php';
         </form>
         </dialog>
 
+        <form method="get" class="app-menu-search">
+            <div class="app-menu-search-field">
+                <label class="app-menu-search-label" for="ingredient-search">Search ingredients</label>
+                <input class="app-menu-search-input" id="ingredient-search" name="q" type="search"
+                    maxlength="100" value="<?= e($q) ?>">
+            </div>
+            <?php if ($archived): ?><input type="hidden" name="archived" value="1"><?php endif; ?>
+            <div class="app-menu-search-actions">
+                <button class="app-btn-primary" type="submit">Search</button>
+                <?php if ($q !== ''): ?><a class="app-menu-search-clear" href="<?= e($clearUrl) ?>">Clear</a><?php endif; ?>
+            </div>
+        </form>
+
         <!-- Stock list -->
         <section class="app-list-card app-owner-list">
             <h2><?= $archived ? 'Archived ingredients' : 'Stock list' ?></h2>
@@ -219,6 +273,7 @@ require __DIR__ . '/../includes/header.php';
                                         <input type="hidden" name="action" value="<?= $row['is_archived'] ? 'restore' : 'archive' ?>">
     <input type="hidden" name="return_archived" value="<?= $archived ? '1' : '0' ?>">
     <input type="hidden" name="return_page" value="<?= (int) $page ?>">
+    <input type="hidden" name="return_q" value="<?= e($q) ?>">
                                         <button class="app-table-link app-icon-button<?= $row['is_archived'] ? '' : ' app-icon-danger' ?>" type="submit" aria-label="<?= $row['is_archived'] ? 'Restore' : 'Archive' ?>" title="<?= $row['is_archived'] ? 'Restore' : 'Archive' ?>"><?php if ($row['is_archived']): ?><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg><?php else: ?><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect width="20" height="5" x="2" y="3" rx="1"/><path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8"/><path d="M10 12h4"/></svg><?php endif; ?><span class="app-sr-only"><?= $row['is_archived'] ? 'Restore' : 'Archive' ?></span></button>
                                     </form>
                                 </td>
@@ -230,7 +285,7 @@ require __DIR__ . '/../includes/header.php';
             <?php if ($rows === []): ?>
                 <p class="app-empty-state app-owner-empty"><?= $archived ? 'No archived ingredients.' : 'No ingredients are available.' ?></p>
             <?php endif; ?>
-            <?php app_render_pagination($page, $pages, $archived ? ['archived' => 1] : []); ?>
+            <?php app_render_pagination($page, $pages, $paginationQuery); ?>
         </section>
     </section>
 </main>
