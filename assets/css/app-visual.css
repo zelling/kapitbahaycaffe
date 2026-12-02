@@ -2152,3 +2152,13 @@ main.app-owner-page .app-page-heading > button[data-modal-open]::before {
   margin: 0 0 var(--app-space-3);
   padding: var(--app-space-3);
 }
+
+/* ===== 8B-11 SR-ONLY OVERFLOW FIX ===== */
+.app-table-scroll {
+  contain: paint;
+}
+
+.app-sr-only {
+  left: 0;
+  top: 0;
+}
