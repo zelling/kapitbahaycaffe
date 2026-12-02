@@ -2110,3 +2110,45 @@ main.app-owner-page .app-page-heading > button[data-modal-open]::before {
     row-gap: var(--app-space-1);
   }
 }
+
+/* ===== 8B-7: MULTI ROW RECIPE FORM ===== */
+.app-recipe-rows {
+  display: grid;
+  gap: var(--app-space-3);
+}
+
+.app-recipe-row {
+  align-items: end;
+  display: grid;
+  gap: var(--app-space-3);
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
+}
+
+.app-recipe-row-remove,
+[data-recipe-row-add] {
+  min-height: 44px;
+}
+
+.app-recipe-row-remove[hidden] {
+  display: none;
+}
+
+@media (max-width: 720px) {
+  .app-recipe-row {
+    align-items: stretch;
+    grid-template-columns: 1fr;
+  }
+
+  .app-recipe-row-remove {
+    justify-self: start;
+  }
+}
+
+/* ===== 8B-7 FIX: MODAL ERRORS ===== */
+.app-recipe-modal-error {
+  background: var(--app-color-error-surface);
+  border-left: 4px solid var(--app-color-error);
+  color: var(--app-color-error);
+  margin: 0 0 var(--app-space-3);
+  padding: var(--app-space-3);
+}

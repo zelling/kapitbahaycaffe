@@ -12,6 +12,39 @@ function recipe_redirect(string $message): never
     redirect('/owner/recipes.php');
 }
 
+// Return an add attempt to its menu item while preserving the paginated list position.
+function recipe_add_redirect(string $message, int $page, int $menuItemId): never
+{
+    $_SESSION['flash'] = $message;
+    $query = http_build_query([
+        'page' => $page,
+        'open' => $menuItemId,
+    ]);
+    redirect('/owner/recipes.php?' . $query);
+}
+
+// Preserve submitted rows when validation returns the owner to the add dialog.
+function recipe_add_error(
+    string $message,
+    int $page,
+    int $menuItemId,
+    array $ingredientIds,
+    array $quantities
+): never {
+    $_SESSION['recipe_form_error'] = $message;
+    $_SESSION['recipe_form_values'] = [
+        'menu_item_id' => $menuItemId,
+        'ingredient_ids' => $ingredientIds,
+        'quantities' => $quantities,
+    ];
+    $query = http_build_query([
+        'page' => $page,
+        'open' => $menuItemId,
+        'add' => 1,
+    ]);
+    redirect('/owner/recipes.php?' . $query);
+}
+
 // Handle recipe creation, editing, and removal before producing page output.
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (!verify_csrf()) {
@@ -33,6 +66,234 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $statement = $pdo->prepare('DELETE FROM recipes WHERE id = :id');
         $statement->execute(['id' => $id]);
         recipe_redirect('Recipe ingredient removed.');
+    }
+
+    if ($action === 'add') {
+        $menuItemId = (int) ($_POST['menu_item_id'] ?? 0);
+        $page = max(1, (int) ($_POST['page'] ?? 1));
+        $ingredientIds = $_POST['ingredient_id'] ?? [];
+        $quantities = $_POST['quantity'] ?? [];
+        if (!is_array($ingredientIds) || !is_array($quantities)) {
+            recipe_add_error(
+                ' Enter an ingredient and quantity.',
+                $page,
+                $menuItemId,
+                [],
+                []
+            );
+        }
+
+        $ingredientIds = array_values($ingredientIds);
+        $quantities = array_values($quantities);
+        $rowCount = max(count($ingredientIds), count($quantities));
+        if ($rowCount > 15) {
+            recipe_add_error(
+                ' You can add up to 15 ingredients at once.',
+                $page,
+                $menuItemId,
+                $ingredientIds,
+                $quantities
+            );
+        }
+
+        $statement = $pdo->prepare(
+            'SELECT id FROM menu_items WHERE id = :id AND is_archived = 0'
+        );
+        $statement->execute(['id' => $menuItemId]);
+        if (!$statement->fetch()) {
+            recipe_add_error(
+                'Choose an active menu item.',
+                $page,
+                $menuItemId,
+                $ingredientIds,
+                $quantities
+            );
+        }
+
+        $rowsToInsert = [];
+        $seenIngredientIds = [];
+        $duplicateIngredientNames = [];
+        $missingIngredient = false;
+        $emptyQuantityNames = [];
+        $invalidQuantityNames = [];
+        $invalidIngredient = false;
+        $ingredientStatement = $pdo->prepare(
+            'SELECT id, name, unit FROM ingredients WHERE id = :id AND is_archived = 0'
+        );
+        for ($index = 0; $index < $rowCount; $index++) {
+            $rowNumber = $index + 1;
+            $rawIngredientId = trim((string) ($ingredientIds[$index] ?? ''));
+            $rawQuantity = trim((string) ($quantities[$index] ?? ''));
+            if ($rawIngredientId === '' && $rawQuantity === '') {
+                continue;
+            }
+
+            if ($rawIngredientId === '') {
+                $missingIngredient = true;
+                continue;
+            }
+
+            $ingredientId = filter_var($rawIngredientId, FILTER_VALIDATE_INT);
+            if ($ingredientId === false || $ingredientId < 1) {
+                $invalidIngredient = true;
+                continue;
+            }
+
+            $ingredientStatement->execute(['id' => $ingredientId]);
+            $ingredient = $ingredientStatement->fetch();
+            if (!$ingredient) {
+                $invalidIngredient = true;
+                continue;
+            }
+
+            $displayName = (string) $ingredient['name']
+                . ' (' . (string) $ingredient['unit'] . ')';
+            if ($rawQuantity === '') {
+                $emptyQuantityNames[$displayName] = $displayName;
+                continue;
+            }
+
+            $quantity = filter_var($rawQuantity, FILTER_VALIDATE_FLOAT);
+            if ($quantity === false || $quantity <= 0 || $quantity > 9999999.999) {
+                $invalidQuantityNames[$displayName] = $displayName;
+                continue;
+            }
+
+            if (isset($seenIngredientIds[$ingredientId])) {
+                $duplicateIngredientNames[$ingredientId] = $seenIngredientIds[$ingredientId];
+                continue;
+            }
+
+            $seenIngredientIds[$ingredientId] = $displayName;
+            $rowsToInsert[] = [
+                'ingredient_id' => $ingredientId,
+                'quantity' => $quantity,
+                'row_number' => $rowNumber,
+            ];
+        }
+
+        if ($missingIngredient) {
+            recipe_add_error(
+                'Choose an ingredient for every row that has a quantity.',
+                $page,
+                $menuItemId,
+                $ingredientIds,
+                $quantities
+            );
+        }
+
+        if ($invalidIngredient) {
+            recipe_add_error(
+                'Choose a valid ingredient.',
+                $page,
+                $menuItemId,
+                $ingredientIds,
+                $quantities
+            );
+        }
+
+        if ($emptyQuantityNames !== []) {
+            recipe_add_error(
+                'Enter a quantity for ' . implode(', ', array_values($emptyQuantityNames)) . '.',
+                $page,
+                $menuItemId,
+                $ingredientIds,
+                $quantities
+            );
+        }
+
+        if ($invalidQuantityNames !== []) {
+            recipe_add_error(
+                'Quantity for ' . implode(', ', array_values($invalidQuantityNames))
+                    . ' must be more than 0.',
+                $page,
+                $menuItemId,
+                $ingredientIds,
+                $quantities
+            );
+        }
+
+        if ($duplicateIngredientNames !== []) {
+            $duplicateNames = implode(', ', array_values($duplicateIngredientNames));
+            $ending = count($duplicateIngredientNames) === 1
+                ? ' appears more than once.'
+                : ' appear more than once.';
+            recipe_add_error(
+                $duplicateNames . $ending,
+                $page,
+                $menuItemId,
+                $ingredientIds,
+                $quantities
+            );
+        }
+
+        if ($rowsToInsert === []) {
+            recipe_add_error(
+                'Add at least one ingredient and quantity.',
+                $page,
+                $menuItemId,
+                $ingredientIds,
+                $quantities
+            );
+        }
+
+        $statement = $pdo->prepare(
+            'SELECT ingredient_id FROM recipes WHERE menu_item_id = :menu_item_id'
+        );
+        $statement->execute(['menu_item_id' => $menuItemId]);
+        $existingIngredientIds = array_flip(
+            array_map('intval', $statement->fetchAll(PDO::FETCH_COLUMN))
+        );
+        $existingRecipeNames = [];
+        foreach ($rowsToInsert as $row) {
+            if (isset($existingIngredientIds[$row['ingredient_id']])) {
+                $name = $seenIngredientIds[$row['ingredient_id']];
+                $existingRecipeNames[$name] = $name;
+            }
+        }
+
+        if ($existingRecipeNames !== []) {
+            $names = implode(', ', array_values($existingRecipeNames));
+            $ending = count($existingRecipeNames) === 1
+                ? ' is already in this recipe.'
+                : ' are already in this recipe.';
+            recipe_add_error(
+                $names . $ending,
+                $page,
+                $menuItemId,
+                $ingredientIds,
+                $quantities
+            );
+        }
+
+        try {
+            $pdo->beginTransaction();
+            $statement = $pdo->prepare(
+                'INSERT INTO recipes (menu_item_id, ingredient_id, qty_per_item) '
+                . 'VALUES (:menu_item_id, :ingredient_id, :quantity)'
+            );
+            foreach ($rowsToInsert as $row) {
+                $statement->execute([
+                    'menu_item_id' => $menuItemId,
+                    'ingredient_id' => $row['ingredient_id'],
+                    'quantity' => $row['quantity'],
+                ]);
+            }
+            $pdo->commit();
+        } catch (Throwable $exception) {
+            if ($pdo->inTransaction()) {
+                $pdo->rollBack();
+            }
+            recipe_add_error(
+                'Unable to save these recipe rows. Please try again.',
+                $page,
+                $menuItemId,
+                $ingredientIds,
+                $quantities
+            );
+        }
+
+        recipe_add_redirect('Recipe ingredients added.', $page, $menuItemId);
     }
 
     $menuItemId = (int) ($_POST['menu_item_id'] ?? 0);
@@ -102,6 +363,21 @@ if (isset($_GET['edit'])) {
     $edit = $statement->fetch() ?: null;
 }
 
+$recipeFormValues = $_SESSION['recipe_form_values'] ?? [];
+unset($_SESSION['recipe_form_values']);
+$recipeFormError = $_SESSION['recipe_form_error'] ?? null;
+unset($_SESSION['recipe_form_error']);
+$savedIngredientIds = $recipeFormValues['ingredient_ids'] ?? [''];
+$savedQuantities = $recipeFormValues['quantities'] ?? [''];
+if (!is_array($savedIngredientIds) || !is_array($savedQuantities)) {
+    $savedIngredientIds = [''];
+    $savedQuantities = [''];
+}
+$formMenuItemId = (int) ($edit['menu_item_id'] ?? $recipeFormValues['menu_item_id'] ?? 0);
+$formIngredientIds = $edit ? [(string) $edit['ingredient_id']] : $savedIngredientIds;
+$formQuantities = $edit ? [(string) $edit['qty_per_item']] : $savedQuantities;
+$formRowCount = max(1, max(count($formIngredientIds), count($formQuantities)));
+
 $menus = $pdo->query('SELECT id, name FROM menu_items WHERE is_archived = 0 ORDER BY name')->fetchAll();
 $ingredients = $pdo->query('SELECT id, name, unit FROM ingredients WHERE is_archived = 0 ORDER BY name')->fetchAll();
 $countStatement = $pdo->prepare('SELECT COUNT(*) FROM menu_items WHERE is_archived = 0');
@@ -143,7 +419,8 @@ foreach ($rows as $row) {
         $recipeGroups[$menuItemId]['components'][] = $row;
     }
 }
-$openMenuItemId = (int) ($edit['menu_item_id'] ?? 0);
+$openMenuItemId = (int) ($edit['menu_item_id'] ?? $_GET['open'] ?? 0);
+$closeQuery = $page > 1 ? '?page=' . $page : '';
 
 $page_title = 'Recipes';
 $theme = 'owner';
@@ -158,7 +435,8 @@ require __DIR__ . '/../includes/header.php';
         <div>
             <h1>Recipes<span>.</span></h1>
         </div>
-        <button class="app-btn-primary" type="button" data-modal-open="recipe-form-modal">Add recipe row</button>
+                <button class="app-btn-primary" type="button"
+            data-modal-open="recipe-form-modal">Add recipe</button>
     </div>
 
     <?php if (!empty($_SESSION['flash'])): ?>
@@ -168,16 +446,32 @@ require __DIR__ . '/../includes/header.php';
     <?php endif; ?>
 
     <section class="app-admin-grid">
-        <dialog class="app-modal" id="recipe-form-modal" aria-labelledby="recipe-form-modal-title"<?php if ($edit || !empty($_SESSION['form_error'])): ?> data-open-on-load data-close-href="<?= e(BASE_URL) ?>/owner/recipes.php"<?php endif; ?>>
+        <dialog
+            class="app-modal"
+            id="recipe-form-modal"
+            aria-labelledby="recipe-form-modal-title"
+            <?php if ($edit || !empty($_SESSION['form_error']) || isset($_GET['add'])): ?>
+                data-open-on-load
+                data-close-href="<?= e(BASE_URL) ?>/owner/recipes.php<?= e($closeQuery) ?>"
+            <?php endif; ?>
+        >
         <button class="app-modal-close" type="button" aria-label="Close" data-modal-close>&times;</button>
         <form method="post" class="app-form-card app-owner-form">
             <input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>">
             <input type="hidden" name="action" value="<?= $edit ? 'edit' : 'add' ?>">
             <?php if ($edit): ?>
                 <input type="hidden" name="id" value="<?= (int) $edit['id'] ?>">
+            <?php else: ?>
+                <input type="hidden" name="page" value="<?= $page ?>">
             <?php endif; ?>
 
-            <h2 id="recipe-form-modal-title"><?= $edit ? 'Edit recipe row' : 'Add recipe row' ?></h2>
+            <h2 id="recipe-form-modal-title"><?= $edit ? 'Edit recipe row' : 'Add recipe' ?></h2>
+
+            <?php if (!$edit && is_string($recipeFormError) && $recipeFormError !== ''): ?>
+                <p class="app-recipe-modal-error" role="alert">
+                    <?= htmlspecialchars($recipeFormError, ENT_QUOTES, 'UTF-8') ?>
+                </p>
+            <?php endif; ?>
 
             <?php if (!empty($_SESSION['form_error'])): ?>
                 <p class="app-form-error app-owner-form-error" role="alert">
@@ -189,29 +483,75 @@ require __DIR__ . '/../includes/header.php';
                 <select name="menu_item_id" required>
                     <option value="">Choose item</option>
                     <?php foreach ($menus as $menu): ?>
-                        <option value="<?= (int) $menu['id'] ?>" <?= (int) ($edit['menu_item_id'] ?? 0) === (int) $menu['id'] ? 'selected' : '' ?>>
+                        <option
+                            value="<?= (int) $menu['id'] ?>"
+                            <?= $formMenuItemId === (int) $menu['id'] ? 'selected' : '' ?>
+                        >
                             <?= e((string) $menu['name']) ?>
                         </option>
                     <?php endforeach; ?>
                 </select>
             </label>
 
-            <div class="app-field-row">
-                <label class="app-field"><span>Ingredient <span class="app-required" aria-hidden="true">*</span></span>
-                    <select name="ingredient_id" required>
-                        <option value="">Choose ingredient</option>
-                        <?php foreach ($ingredients as $ingredient): ?>
-                            <option value="<?= (int) $ingredient['id'] ?>" <?= (int) ($edit['ingredient_id'] ?? 0) === (int) $ingredient['id'] ? 'selected' : '' ?>>
-                                <?= e((string) $ingredient['name'] . ' (' . (string) $ingredient['unit'] . ')') ?>
-                            </option>
-                        <?php endforeach; ?>
-                    </select>
-                </label>
+            <div class="app-recipe-rows" data-recipe-rows>
+                <?php for ($index = 0; $index < $formRowCount; $index++): ?>
+                    <?php $ingredientValue = (int) ($formIngredientIds[$index] ?? 0); ?>
+                    <?php $quantityValue = (string) ($formQuantities[$index] ?? ''); ?>
+                    <div class="app-recipe-row">
+                        <label class="app-field">
+                            <span>Ingredient
+                                <span class="app-required" aria-hidden="true">*</span>
+                            </span>
+                            <select
+                                name="<?= $edit ? 'ingredient_id' : 'ingredient_id[]' ?>"
+                                required
+                            >
+                                <option value="">Choose ingredient</option>
+                                <?php foreach ($ingredients as $ingredient): ?>
+                                    <option
+                                        value="<?= (int) $ingredient['id'] ?>"
+                                        <?= $ingredientValue === (int) $ingredient['id']
+                                            ? 'selected' : '' ?>
+                                    >
+                                        <?= e((string) $ingredient['name']
+                                            . ' (' . (string) $ingredient['unit'] . ')') ?>
+                                    </option>
+                                <?php endforeach; ?>
+                            </select>
+                        </label>
 
-                <label class="app-field"><span>Quantity per item <span class="app-required" aria-hidden="true">*</span></span>
-                    <input name="qty_per_item" type="number" min="0.001" step="0.001" required value="<?= e((string) ($edit['qty_per_item'] ?? '')) ?>">
-                </label>
+                        <label class="app-field">
+                            <span>Quantity per item
+                                <span class="app-required" aria-hidden="true">*</span>
+                            </span>
+                            <input
+                                name="<?= $edit ? 'qty_per_item' : 'quantity[]' ?>"
+                                type="number"
+                                min="0.001"
+                                step="0.001"
+                                required
+                                value="<?= e($quantityValue) ?>"
+                            >
+                        </label>
+
+                        <?php if (!$edit): ?>
+                            <button
+                                class="app-btn-secondary app-recipe-row-remove"
+                                type="button"
+                                data-recipe-row-remove
+                            >
+                                Remove
+                            </button>
+                        <?php endif; ?>
+                    </div>
+                <?php endfor; ?>
             </div>
+
+            <?php if (!$edit): ?>
+                <button class="app-btn-secondary" type="button" data-recipe-row-add>
+                    Add another ingredient
+                </button>
+            <?php endif; ?>
 
             <div class="app-modal-actions">
                 <button class="primary-button app-btn-primary">Save recipe row</button>
@@ -225,7 +565,7 @@ require __DIR__ . '/../includes/header.php';
                 <details class="app-recipe-group"<?= (int) $group['id'] === $openMenuItemId ? ' open' : '' ?>>
                     <summary class="app-recipe-summary">
                         <span><?= e($group['name']) ?></span>
-                        <span><?= e((string) count($group['components'])) ?> component(s)</span>
+                        <span><?= e((string) count($group['components'])) ?> ingredient(s)</span>
                     </summary>
                     <div class="app-recipe-panel">
                         <?php if ($group['components'] === []): ?>
@@ -252,7 +592,12 @@ require __DIR__ . '/../includes/header.php';
                                 <?php endforeach; ?>
                             </div>
                         <?php endif; ?>
-                        <button class="app-btn-primary" type="button" data-modal-open="recipe-form-modal">
+                        <button
+                            class="app-btn-primary"
+                            type="button"
+                            data-modal-open="recipe-form-modal"
+                            data-recipe-menu="<?= (int) $group['id'] ?>"
+                        >
                             Add component
                         </button>
                     </div>
@@ -266,4 +611,5 @@ require __DIR__ . '/../includes/header.php';
     </section>
 </main>
 <script src="<?= e(BASE_URL) ?>/assets/js/app-modal.js" defer></script>
+<script src="<?= e(BASE_URL) ?>/assets/js/app-recipe-rows.js" defer></script>
 <?php require __DIR__ . '/../includes/footer.php'; ?>
