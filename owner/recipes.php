@@ -5,11 +5,44 @@ require_once __DIR__ . '/../includes/auth.php';
 require_once __DIR__ . '/../includes/pagination.php';
 require_role('owner');
 
+function recipe_view_query(): array
+{
+    $query = [];
+    $returnPage = (int) ($_POST['return_page'] ?? 0);
+    $returnQ = trim((string) ($_POST['return_q'] ?? ''));
+    $returnQ = substr($returnQ, 0, 100);
+    if ($returnPage >= 2) {
+        $query['page'] = $returnPage;
+    }
+    if ($returnQ !== '') {
+        $query['q'] = $returnQ;
+    }
+    return $query;
+}
+
 // Store a success message and return to the recipe list.
-function recipe_redirect(string $message): never
+function recipe_redirect(string $message, bool $keepView = false): never
 {
     $_SESSION['flash'] = $message;
-    redirect('/owner/recipes.php');
+    $query = $keepView ? recipe_view_query() : [];
+    $location = '/owner/recipes.php';
+    if ($query !== []) {
+        $location .= '?' . http_build_query($query);
+    }
+    redirect($location);
+}
+
+function recipe_edit_redirect(int $id): never
+{
+    $query = recipe_view_query();
+    if ($id > 0) {
+        $query['edit'] = $id;
+    }
+    $location = '/owner/recipes.php';
+    if ($query !== []) {
+        $location .= '?' . http_build_query($query);
+    }
+    redirect($location);
 }
 
 // Return an add attempt to its menu item while preserving the paginated list position.
@@ -75,7 +108,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         // Recipe rows are not sales records; usage estimates use the current recipe components.
         $statement = $pdo->prepare('DELETE FROM recipes WHERE id = :id');
         $statement->execute(['id' => $id]);
-        recipe_redirect('Recipe ingredient removed.');
+        recipe_redirect('Recipe ingredient removed.', true);
     }
 
     if ($action === 'add') {
@@ -311,7 +344,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $quantity = filter_var($_POST['qty_per_item'] ?? null, FILTER_VALIDATE_FLOAT);
     if ($menuItemId < 1 || $ingredientId < 1 || $quantity === false || $quantity <= 0) {
         $_SESSION['form_error'] = 'Choose a menu item and ingredient, then enter a quantity greater than zero.';
-        redirect('/owner/recipes.php' . ($id ? '?edit=' . $id : ''));
+        recipe_edit_redirect($id);
     }
 
     // Accept only current menu items and ingredients, never archived records.
@@ -324,7 +357,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $ingredientExists = (bool) $statement->fetch();
     if (!$menuItemExists || !$ingredientExists) {
         $_SESSION['form_error'] = 'Choose existing records.';
-        redirect('/owner/recipes.php' . ($id ? '?edit=' . $id : ''));
+        recipe_edit_redirect($id);
     }
 
     // Prevent the same ingredient from appearing twice in one recipe.
@@ -338,7 +371,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     ]);
     if ($statement->fetch()) {
         $_SESSION['form_error'] = 'This ingredient is already in that recipe.';
-        redirect('/owner/recipes.php' . ($id ? '?edit=' . $id : ''));
+        recipe_edit_redirect($id);
     }
 
     if ($action === 'edit' && $id) {
@@ -351,7 +384,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             'quantity' => $quantity,
             'id' => $id,
         ]);
-        recipe_redirect('Recipe updated.');
+        recipe_redirect('Recipe updated.', true);
     }
 
     $statement = $pdo->prepare(
@@ -488,6 +521,9 @@ require __DIR__ . '/../includes/header.php';
             <?php else: ?>
                 <input type="hidden" name="page" value="<?= $page ?>">
             <?php endif; ?>
+            <?php if ($edit): ?>
+                <input type="hidden" name="return_page" value="<?= (int) $page ?>">
+            <?php endif; ?>
             <input type="hidden" name="return_q" value="<?= e($q ?? '') ?>">
 
             <h2 id="recipe-form-modal-title"><?= $edit ? 'Edit recipe row' : 'Add recipe' ?></h2>
@@ -622,6 +658,8 @@ require __DIR__ . '/../includes/header.php';
                                                 <input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>">
                                                 <input type="hidden" name="id" value="<?= (int) $row['recipe_id'] ?>">
                                                 <input type="hidden" name="action" value="delete">
+                                                <input type="hidden" name="return_page" value="<?= (int) $page ?>">
+                                                <input type="hidden" name="return_q" value="<?= e($q) ?>">
                                                 <button class="app-table-link app-icon-button app-icon-danger" aria-label="Remove" title="Remove"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/><line x1="10" x2="10" y1="11" y2="17"/><line x1="14" x2="14" y1="11" y2="17"/></svg><span class="app-sr-only">Remove</span></button>
                                             </form>
                                         </div>

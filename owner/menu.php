@@ -28,6 +28,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $returnPage = (int) ($_POST['return_page'] ?? 0);
     $returnQ = trim((string) ($_POST['return_q'] ?? ''));
     $returnQ = substr($returnQ, 0, 100);
+    $returnCategory = (int) ($_POST['return_category'] ?? 0);
 
     // Reject tampered actions before they can fall through to an insert.
     if (!in_array($action, ['add', 'edit', 'archive', 'restore', 'availability'], true)) {
@@ -45,9 +46,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             http_response_code(204);
             exit;
         }
-        if ($action === 'archive' || $action === 'restore') {
+        if ($action === 'archive' || $action === 'restore' || $action === 'availability') {
             $returnQuery = [];
-            $returnCategory = (int) ($_GET['category'] ?? 0);
             if ($returnArchived) {
                 $returnQuery['archived'] = 1;
             }
@@ -62,7 +62,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             }
             menu_redirect('Menu item updated.', $returnQuery);
         }
-        menu_redirect('Menu item updated.');
     }
 
     $name = trim((string) ($_POST['name'] ?? ''));
@@ -294,6 +293,10 @@ require __DIR__ . '/../includes/header.php';
         <input type="hidden" name="id" value="<?= (int) $item['id'] ?>">
         <input type="hidden" name="action" value="availability">
         <input type="hidden" name="is_available" value="<?= $item['is_available'] ? '0' : '1' ?>">
+        <input type="hidden" name="return_archived" value="<?= $showArchived ? '1' : '0' ?>">
+        <input type="hidden" name="return_page" value="<?= (int) $page ?>">
+        <input type="hidden" name="return_q" value="<?= e($q) ?>">
+        <input type="hidden" name="return_category" value="<?= (int) $selectedCategory ?>">
         <button class="app-menu-action app-switch" type="submit" role="switch"
             aria-checked="<?= $item['is_available'] ? 'true' : 'false' ?>"
             aria-label="Available for sale">
@@ -314,6 +317,7 @@ require __DIR__ . '/../includes/header.php';
         <input type="hidden" name="return_archived" value="<?= $showArchived ? '1' : '0' ?>">
         <input type="hidden" name="return_page" value="<?= (int) $page ?>">
         <input type="hidden" name="return_q" value="<?= e($q) ?>">
+        <input type="hidden" name="return_category" value="<?= (int) $selectedCategory ?>">
         <button
             class="app-menu-action app-icon-button<?= $item['is_archived']
                 ? '' : ' app-icon-danger' ?>"
