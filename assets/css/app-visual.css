@@ -488,6 +488,177 @@
   }
 }
 
+/* ===== 8B-5: MODALS ===== */
+.app-modal {
+  background: var(--app-color-paper);
+  border: 1px solid var(--app-color-line);
+  border-radius: var(--app-radius-card);
+  color: var(--app-color-ink);
+  max-height: 90vh;
+  overflow: auto;
+  padding: var(--app-space-5);
+  width: min(520px, 92vw);
+}
+
+.app-modal::backdrop {
+  background: color-mix(in srgb, var(--app-color-ink) 45%, transparent);
+}
+
+.app-modal-close {
+  align-items: center;
+  background: var(--app-color-paper);
+  border: 1px solid var(--app-color-line);
+  border-radius: var(--app-radius-control);
+  color: var(--app-color-ink);
+  cursor: pointer;
+  display: inline-flex;
+  font-size: 1.25rem;
+  height: 44px;
+  justify-content: center;
+  margin-left: auto;
+  padding: 0;
+  width: 44px;
+}
+
+.app-modal-close:hover {
+  background: var(--app-color-sage);
+}
+
+.app-modal-close:focus-visible {
+  outline: 2px solid var(--app-color-terracotta);
+  outline-offset: 2px;
+}
+
+.app-modal-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--app-space-3);
+  margin-top: var(--app-space-4);
+}
+
+.app-modal-actions .app-btn-primary,
+.app-modal-actions .app-btn-secondary {
+  min-height: 44px;
+}
+
+.app-modal-confirm p {
+  line-height: 1.5;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .app-modal[open] {
+    animation: app-modal-slide-up 180ms ease-out;
+  }
+
+  @keyframes app-modal-slide-up {
+    from {
+      opacity: 0;
+      transform: translateY(16px);
+    }
+
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+}
+
+@media (max-width: 1024px) {
+  .app-modal {
+    border-bottom-left-radius: 0;
+    border-bottom-right-radius: 0;
+    margin: auto auto 0;
+    max-width: 100%;
+    width: 100%;
+  }
+}
+
+/* ===== 8B-6: RECIPE GROUPS ===== */
+.app-recipe-group {
+  border: 1px solid var(--app-color-line);
+  border-radius: var(--app-radius-card);
+  margin-top: var(--app-space-3);
+  overflow: hidden;
+}
+
+.app-recipe-summary {
+  align-items: center;
+  cursor: pointer;
+  display: flex;
+  font-weight: 700;
+  gap: var(--app-space-3);
+  justify-content: space-between;
+  list-style: none;
+  min-height: 44px;
+  padding: var(--app-space-3) var(--app-space-4);
+}
+
+.app-recipe-summary::-webkit-details-marker {
+  display: none;
+}
+
+.app-recipe-summary::after {
+  border-bottom: 2px solid currentColor;
+  border-right: 2px solid currentColor;
+  content: "";
+  flex: 0 0 8px;
+  height: 8px;
+  transform: rotate(45deg);
+  transition: transform 150ms ease;
+  width: 8px;
+}
+
+.app-recipe-group[open] .app-recipe-summary {
+  background: var(--app-color-sage);
+}
+
+.app-recipe-group[open] .app-recipe-summary::after {
+  transform: rotate(225deg);
+}
+
+.app-recipe-panel {
+  display: grid;
+  gap: var(--app-space-4);
+  padding: var(--app-space-4);
+}
+
+.app-recipe-components {
+  display: grid;
+  gap: var(--app-space-2);
+}
+
+.app-recipe-component {
+  align-items: center;
+  display: grid;
+  gap: var(--app-space-3);
+  grid-template-columns: minmax(0, 1fr) auto auto;
+}
+
+.app-recipe-component small {
+  color: var(--app-color-muted);
+  display: block;
+}
+
+.app-recipe-actions {
+  display: flex;
+  gap: var(--app-space-2);
+}
+
+@media (max-width: 374px) {
+  .app-recipe-summary {
+    align-items: flex-start;
+    flex-wrap: wrap;
+  }
+
+  .app-recipe-component {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .app-recipe-actions {
+    grid-column: 1 / -1;
+  }
+}
+
 /* ===== 09 HOME LAYOUT ===== */
 /* The home page groups welcome content, actions, and decorative art clearly. */
 main.app-home-page {
@@ -1150,4 +1321,911 @@ main.app-home-page {
     overflow-x: hidden;
     padding: 16px;
   }
+}
+
+/* ===== 8B-1 QUICK WINS ===== */
+.app-required {
+  color: var(--app-color-error);
+  margin-left: 2px;
+}
+
+.auth-form-wrap .auth-heading {
+  margin-bottom: var(--app-space-5);
+  text-align: center;
+}
+
+.app-auth-form .app-auth-submit {
+  align-items: center;
+  display: inline-flex;
+  gap: var(--app-space-2);
+  justify-content: center;
+  width: 100%;
+}
+
+.app-home-eyebrow-row {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--app-space-3);
+}
+
+.app-field-row {
+  display: grid;
+  gap: var(--app-space-3);
+  grid-template-columns: 1fr;
+}
+
+@media (min-width: 720px) {
+  .app-field-row {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* ===== 8B-2 BREADCRUMBS AND ARCHIVE BUTTON ===== */
+.app-breadcrumb {
+  margin-bottom: var(--app-space-3);
+}
+
+.app-breadcrumb ol {
+  color: var(--app-color-muted);
+  display: flex;
+  flex-wrap: wrap;
+  font-size: 0.875rem;
+  gap: var(--app-space-2);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.app-breadcrumb li + li::before {
+  content: "/";
+  margin-right: var(--app-space-2);
+}
+
+.app-breadcrumb a {
+  color: inherit;
+}
+
+.app-breadcrumb a:hover,
+.app-breadcrumb a:focus-visible {
+  text-decoration: underline;
+}
+
+.app-breadcrumb [aria-current="page"] {
+  color: var(--app-color-ink);
+  font-weight: 700;
+}
+
+.app-toggle-link.app-archive-button {
+  align-items: center;
+  background: var(--app-color-paper);
+  border: 1px solid var(--app-color-line);
+  border-radius: var(--app-radius-control);
+  color: var(--app-color-ink);
+  display: inline-flex;
+  font-weight: 700;
+  min-height: 44px;
+  padding: 0 var(--app-space-4);
+  text-decoration: none;
+  transition: background-color 150ms ease;
+}
+
+.app-toggle-link.app-archive-button:hover {
+  background: var(--app-color-sage);
+}
+
+.app-toggle-link.app-archive-button:focus-visible {
+  outline: 2px solid var(--app-color-terracotta);
+  outline-offset: 2px;
+}
+
+/* ===== 8B-3 ICON BUTTONS AND TOGGLES ===== */
+.app-sr-only {
+  clip: rect(0 0 0 0);
+  height: 1px;
+  overflow: hidden;
+  position: absolute;
+  white-space: nowrap;
+  width: 1px;
+}
+
+.app-icon-button {
+  align-items: center;
+  background: var(--app-color-paper);
+  border: 1px solid var(--app-color-line);
+  border-radius: var(--app-radius-control);
+  color: var(--app-color-ink);
+  cursor: pointer;
+  display: inline-flex;
+  height: 44px;
+  justify-content: center;
+  line-height: 1;
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0;
+  text-decoration: none;
+  transition: background-color 150ms ease;
+  width: 44px;
+}
+
+.app-icon-button:hover {
+  background: var(--app-color-sage);
+}
+
+.app-icon-button:focus-visible {
+  outline: 2px solid var(--app-color-terracotta);
+  outline-offset: 2px;
+}
+
+.app-icon-danger {
+  color: var(--app-color-error);
+}
+
+.app-icon-danger:hover {
+  background: var(--app-color-error-surface);
+}
+
+.app-menu-actions {
+  gap: var(--app-space-2);
+}
+
+.app-owner-table td:has(.app-icon-button) {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--app-space-2);
+}
+
+.app-switch {
+  background: var(--app-color-error);
+  border: 0;
+  border-radius: 999px;
+  cursor: pointer;
+  display: inline-block;
+  height: 28px;
+  padding: 0;
+  position: relative;
+  width: 52px;
+}
+
+.app-switch::before {
+  content: "";
+  inset: -8px 0;
+  position: absolute;
+}
+
+.app-switch[aria-checked="true"] {
+  background: var(--app-color-success);
+}
+
+.app-switch:focus-visible {
+  outline: 2px solid var(--app-color-terracotta);
+  outline-offset: 2px;
+}
+
+.app-switch-knob {
+  background: var(--app-color-paper);
+  border-radius: 50%;
+  height: 22px;
+  left: 3px;
+  position: absolute;
+  top: 3px;
+  width: 22px;
+}
+
+.app-switch[aria-checked="true"] .app-switch-knob {
+  transform: translateX(24px);
+}
+
+.app-switch-field {
+  align-items: center;
+  display: flex;
+  gap: var(--app-space-3);
+}
+
+.app-switch-input {
+  appearance: none;
+  background: var(--app-color-error);
+  border: 0;
+  border-radius: 999px;
+  cursor: pointer;
+  height: 28px;
+  position: relative;
+  width: 52px;
+}
+
+.app-switch-input:checked {
+  background: var(--app-color-success);
+}
+
+.app-switch-input::before {
+  background: var(--app-color-paper);
+  border-radius: 50%;
+  content: "";
+  height: 22px;
+  left: 3px;
+  position: absolute;
+  top: 3px;
+  width: 22px;
+}
+
+.app-switch-input:checked::before {
+  transform: translateX(24px);
+}
+
+.app-switch-input:focus-visible {
+  outline: 2px solid var(--app-color-terracotta);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .app-switch-knob,
+  .app-switch-input::before {
+    transition: transform 150ms ease;
+  }
+}
+
+
+/* ===== 8B-3 FIX: SWITCH SIZE AND KNOB POSITION ===== */
+/* The knob position must not depend on the motion preference. */
+.app-menu-action.app-switch {
+  flex: 0 0 auto;
+  height: 28px;
+  min-height: 28px;
+  min-width: 52px;
+  padding: 0;
+  width: 52px;
+}
+
+.app-menu-action.app-switch::after {
+  content: "";
+  inset: -8px 0;
+  position: absolute;
+}
+
+.app-switch[aria-checked="true"] .app-switch-knob {
+  transform: translateX(24px);
+}
+
+.app-switch[aria-checked="false"] .app-switch-knob {
+  transform: translateX(0);
+}
+
+/* Put the switch first in the action row, beside the status label. */
+.app-menu-actions {
+  align-items: center;
+  display: flex;
+  gap: var(--app-space-2);
+}
+
+.app-menu-actions form:has(.app-switch) {
+  order: -1;
+}
+
+
+/* ===== 8B-3 FIX 2: SWITCH SPECIFICITY ===== */
+.app-menu-actions .app-menu-action.app-switch {
+  flex: 0 0 52px;
+  height: 28px;
+  min-height: 28px;
+  min-width: 52px;
+  padding: 0;
+  width: 52px;
+}
+
+.app-menu-actions .app-switch[aria-checked="true"] .app-switch-knob {
+  transform: translateX(24px);
+}
+
+.app-menu-actions .app-switch[aria-checked="false"] .app-switch-knob {
+  transform: translateX(0);
+}
+
+.app-menu-actions form:has(.app-switch) {
+  flex: 0 0 52px;
+}
+
+
+/* ===== 8B-3 FIX 3: MENU ACTION ROW SIZES ===== */
+/* Out-score the section 11 width rules so controls keep their own size. */
+.app-owner-menu .app-menu-actions {
+  align-items: center;
+  display: flex;
+  flex-wrap: nowrap;
+  gap: var(--app-space-2);
+  grid-template-columns: none;
+}
+
+.app-owner-menu .app-menu-actions form .app-menu-action.app-switch {
+  flex: 0 0 52px;
+  height: 28px;
+  min-height: 28px;
+  min-width: 52px;
+  padding: 0;
+  width: 52px;
+}
+
+.app-owner-menu .app-menu-actions a.app-menu-action.app-icon-button,
+.app-owner-menu .app-menu-actions form .app-menu-action.app-icon-button {
+  flex: 0 0 44px;
+  height: 44px;
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0;
+  width: 44px;
+}
+
+.app-owner-menu .app-menu-actions form {
+  flex: 0 0 auto;
+  width: auto;
+}
+
+.app-owner-menu .app-menu-actions form:has(.app-switch) {
+  order: -1;
+}
+
+.app-owner-menu .app-menu-actions .app-switch[aria-checked="true"] .app-switch-knob {
+  transform: translateX(24px);
+}
+
+/* ==========================================================
+   8B-3 FIX 4: MENU ACTION ROW WRAPS ON NARROW CARDS
+   ========================================================== */
+@media (max-width: 480px) {
+  .app-owner-menu .app-menu-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    min-width: 0;
+  }
+}
+
+/* ===== 8B-4: PAGINATION ===== */
+.app-pagination {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--app-space-2);
+  justify-content: center;
+  margin-top: var(--app-space-5);
+  max-width: 100%;
+}
+
+.app-pagination-link,
+.app-pagination-current,
+.app-pagination-disabled {
+  align-items: center;
+  border: 1px solid var(--app-color-line);
+  border-radius: var(--app-radius-control);
+  box-sizing: border-box;
+  display: inline-flex;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0 var(--app-space-3);
+  text-decoration: none;
+}
+
+.app-pagination-link {
+  background: var(--app-color-paper);
+  color: var(--app-color-ink);
+}
+
+.app-pagination-link:hover {
+  background: var(--app-color-sage);
+}
+
+.app-pagination-link:focus-visible {
+  outline: 2px solid var(--app-color-terracotta);
+  outline-offset: 2px;
+}
+
+.app-pagination-current {
+  background: var(--app-color-terracotta);
+  border-color: var(--app-color-terracotta);
+  color: var(--app-color-paper);
+  font-weight: 700;
+}
+
+.app-pagination-disabled {
+  color: var(--app-color-muted);
+  opacity: 0.65;
+}
+
+@media (max-width: 399px) {
+  .app-pagination {
+    gap: var(--app-space-1);
+  }
+
+  .app-pagination-link,
+  .app-pagination-current,
+  .app-pagination-disabled {
+    padding: 0 var(--app-space-2);
+  }
+}
+
+/* ==========================================================
+   8B-5 FIX 1: LIST CARDS FILL THE ROW AFTER FORM MOVED TO MODAL
+   ========================================================== */
+.app-owner-page .app-list-card {
+  grid-column: 1 / -1;
+  width: 100%;
+  max-width: none;
+  min-width: 0;
+}
+/* ==========================================================
+   8B-5 FIX 2: HEADER BUTTONS GROUPED, PLUS SIGN, RED CLOSE
+   ========================================================== */
+.app-owner-page .app-page-heading {
+  gap: 12px;
+}
+
+.app-owner-page .app-page-heading > .app-archive-button {
+  margin-left: auto;
+}
+
+.app-owner-page .app-page-heading > :not(.app-archive-button) + [data-modal-open] {
+  margin-left: auto;
+}
+
+.app-owner-page .app-page-heading > [data-modal-open]::before {
+  content: "+";
+  margin-right: 8px;
+  font-size: 1.25em;
+  line-height: 1;
+}
+
+.app-modal .app-modal-close {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 1;
+  color: rgb(185, 50, 40);
+  border-color: rgb(185, 50, 40);
+  font-size: 1.5rem;
+}
+
+/* ==========================================================
+   8B-5 FIX 3: FLAT MODAL (NO NESTED CARD) AND OPEN ANIMATION
+   ========================================================== */
+.app-modal {
+  padding: 28px 24px 24px;
+}
+
+.app-modal .app-form-card {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  background: transparent;
+}
+
+.app-modal .app-form-card h2 {
+  padding-right: 56px;
+}
+
+@keyframes app-modal-pop {
+  from { opacity: 0; transform: translateY(16px) scale(0.97); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes app-modal-sheet {
+  from { transform: translateY(100%); }
+  to { transform: none; }
+}
+
+@keyframes app-modal-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .app-modal[open] {
+    animation: app-modal-pop 220ms ease-out;
+  }
+
+  .app-modal[open]::backdrop {
+    animation: app-modal-fade 220ms ease-out;
+  }
+}
+
+@media (max-width: 1024px) and (prefers-reduced-motion: no-preference) {
+  .app-modal[open] {
+    animation: app-modal-sheet 260ms ease-out;
+  }
+}
+
+/* ==========================================================
+   8B-5 FIX 4: ADD BUTTON IS A PLUS-ONLY SQUARE, SAME HEIGHT
+   ========================================================== */
+.app-owner-page .app-page-heading > .app-archive-button {
+  min-height: 44px;
+  box-sizing: border-box;
+}
+
+.app-owner-page .app-page-heading > [data-modal-open] {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: 44px;
+  min-width: 44px;
+  height: 44px;
+  min-height: 44px;
+  padding: 0;
+  font-size: 0;
+}
+
+.app-owner-page .app-page-heading > [data-modal-open]::before {
+  margin: 0;
+  font-size: 1.75rem;
+  font-weight: 400;
+  line-height: 1;
+}
+
+/* ==========================================================
+   8B-5 FIX 5: UNIFORM HEADER BUTTONS
+   ========================================================== */
+.app-owner-page .app-page-heading {
+  align-items: center;
+  gap: 8px;
+}
+
+.app-owner-page .app-page-heading > .app-archive-button,
+.app-owner-page .app-page-heading > [data-modal-open] {
+  box-sizing: border-box;
+  height: 44px;
+  min-height: 44px;
+  margin-top: 0;
+  margin-bottom: 0;
+  border-width: 1px;
+  border-style: solid;
+  border-radius: 8px;
+  line-height: 1;
+}
+
+.app-owner-page .app-page-heading > .app-archive-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 16px;
+}
+
+.app-owner-page .app-page-heading > [data-modal-open] {
+  border-color: transparent;
+}
+/* ==========================================================
+   8B-5 FIX 6: MOBILE HEADER ROW
+   ========================================================== */
+@media (max-width: 640px) {
+  .app-owner-page .app-page-heading {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 12px;
+  }
+
+  .app-owner-page .app-page-heading > div {
+    flex: 1 1 100%;
+    text-align: left;
+  }
+
+  .app-owner-page .app-page-heading > .app-archive-button {
+    margin-left: 0;
+    margin-right: auto;
+  }
+
+  .app-owner-page .app-page-heading > [data-modal-open] {
+    margin-left: auto;
+  }
+}
+
+/* ==========================================================
+   8B-5 FIX 7: MOBILE HEADER ROW AND CENTERED PLUS
+   ========================================================== */
+.app-owner-page .app-page-heading > [data-modal-open] {
+  color: var(--app-color-paper);
+}
+
+.app-owner-page .app-page-heading > [data-modal-open]::before {
+  background:
+    linear-gradient(currentColor, currentColor) center / 100% 2px no-repeat,
+    linear-gradient(currentColor, currentColor) center / 2px 100% no-repeat;
+  content: "";
+  display: block;
+  font-size: 0;
+  height: 18px;
+  margin: 0;
+  width: 18px;
+}
+
+@media (max-width: 640px) {
+  .app-owner-page .app-page-heading {
+    align-items: center;
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: flex-start;
+  }
+
+  .app-owner-page .app-page-heading > div {
+    flex: 1 1 100%;
+    text-align: left;
+  }
+
+  .app-owner-page .app-page-heading h1,
+  .app-owner-page .app-page-heading h2 {
+    text-align: left;
+  }
+
+  .app-owner-page .app-page-heading > .app-archive-button {
+    margin-left: auto;
+    margin-right: 0;
+  }
+
+  .app-owner-page .app-page-heading > [data-modal-open] {
+    margin-left: 0;
+  }
+}
+
+
+/* ===== 21 STEPPER GLYPH CENTERING ===== */
+/* Keep the plus and minus glyphs centered inside their sage squares. */
+.app-sales-summary .app-sale-stepper button {
+  align-items: center;
+  display: inline-flex;
+  justify-content: center;
+  line-height: 1;
+  padding: 0;
+  text-align: center;
+}
+
+.app-sales-menu .app-sales-add-button {
+  align-items: center;
+  display: inline-flex;
+  justify-content: center;
+  line-height: 1;
+  padding-block: 0;
+}
+
+
+/* ===== 21 ADD BUTTON CENTERING ===== */
+main.app-owner-page .app-page-heading > button[data-modal-open]::before {
+  display: block;
+  inset: auto;
+  line-height: 1;
+  margin: 0;
+  position: static;
+  transform: none;
+}
+
+main.app-owner-page .app-page-heading > button[data-modal-open] {
+  align-items: center;
+  display: inline-flex;
+  justify-content: center;
+  padding: 0;
+  text-indent: 0;
+}
+
+/* ==========================================================
+   8B-5 FIX 8: MANUAL NUDGE FOR THE PLUS ICON
+   ========================================================== */
+main.app-owner-page .app-page-heading > button[data-modal-open]::before {
+  position: relative;
+  left: 4px;
+}
+
+/* ==========================================================
+   8B-5 FIX 9: TABLET HEADER ROW
+   ========================================================== */
+@media (min-width: 641px) and (max-width: 1024px) {
+  main.app-owner-page .app-page-heading {
+    align-items: center;
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: flex-start;
+    text-align: left;
+  }
+
+  main.app-owner-page .app-page-heading > div {
+    flex: 1 1 auto;
+    text-align: left;
+  }
+
+  main.app-owner-page .app-page-heading h1,
+  main.app-owner-page .app-page-heading h2 {
+    text-align: left;
+  }
+
+  main.app-owner-page .app-page-heading > .app-archive-button {
+    margin-left: auto;
+  }
+
+  main.app-owner-page .app-page-heading > button[data-modal-open] {
+    margin-left: 0;
+  }
+}
+
+/* ===== 8B-6 FIX: RECIPE GROUP ROWS ===== */
+.app-recipe-group {
+  border-color: var(--app-color-line);
+  margin-top: var(--app-space-2);
+}
+
+.app-recipe-summary {
+  display: grid;
+  gap: var(--app-space-2);
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  justify-content: initial;
+  padding: 14px 16px;
+}
+
+.app-recipe-summary > span:first-child {
+  min-width: 0;
+  text-align: left;
+}
+
+.app-recipe-summary > span:nth-child(2) {
+  color: var(--app-color-muted);
+  font-size: 0.8125rem;
+  font-weight: 400;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.app-recipe-summary:hover {
+  background: var(--app-color-sage);
+}
+
+.app-recipe-summary:focus-visible {
+  outline: 2px solid var(--app-color-terracotta);
+  outline-offset: -2px;
+}
+
+.app-recipe-summary::after {
+  justify-self: end;
+}
+
+.app-recipe-panel {
+  border-top: 1px solid var(--app-color-line);
+  gap: var(--app-space-3);
+  padding: var(--app-space-4);
+}
+
+.app-recipe-components {
+  gap: var(--app-space-3);
+}
+
+.app-recipe-panel .app-empty-state {
+  margin: 0;
+}
+
+.app-recipe-panel > .app-btn-primary {
+  justify-self: start;
+}
+
+@media (max-width: 375px) {
+  .app-recipe-summary {
+    column-gap: var(--app-space-2);
+    row-gap: var(--app-space-1);
+  }
+}
+
+/* ===== 8B-7: MULTI ROW RECIPE FORM ===== */
+.app-recipe-rows {
+  display: grid;
+  gap: var(--app-space-3);
+}
+
+.app-recipe-row {
+  align-items: end;
+  display: grid;
+  gap: var(--app-space-3);
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
+}
+
+.app-recipe-row-remove,
+[data-recipe-row-add] {
+  min-height: 44px;
+}
+
+.app-recipe-row-remove[hidden] {
+  display: none;
+}
+
+@media (max-width: 720px) {
+  .app-recipe-row {
+    align-items: stretch;
+    grid-template-columns: 1fr;
+  }
+
+  .app-recipe-row-remove {
+    justify-self: start;
+  }
+}
+
+/* ===== 8B-7 FIX: MODAL ERRORS ===== */
+.app-recipe-modal-error {
+  background: var(--app-color-error-surface);
+  border-left: 4px solid var(--app-color-error);
+  color: var(--app-color-error);
+  margin: 0 0 var(--app-space-3);
+  padding: var(--app-space-3);
+}
+
+/* ===== 8B-11 SR-ONLY OVERFLOW FIX ===== */
+.app-table-scroll {
+  contain: paint;
+}
+
+.app-sr-only {
+  left: 0;
+  top: 0;
+}
+
+/* 8B-12 MENU CARD TAG */
+.product-body .product-tag {
+  position: static;
+  display: inline-block;
+  margin-bottom: 10px;
+}
+
+/* ===== 8B-13 SEARCH BOX ===== */
+.app-menu-search {
+  align-items: end;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 0 0 16px;
+}
+
+.app-menu-search-field {
+  display: flex;
+  flex: 1 1 260px;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.app-menu-search-label {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+
+.app-menu-search-input {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  min-height: 42px;
+  padding: 0 12px;
+}
+
+.app-menu-search-actions {
+  align-items: center;
+  display: flex;
+  gap: 10px;
+}
+
+.app-menu-search-clear {
+  color: var(--ink);
+  font-size: 12px;
+}
+
+/* 8B-15 SCROLL OFFSET */
+[id^="recipe-item-"],
+[id^="menu-item-"] {
+  scroll-margin-top: 140px;
+}
+
+/* 8B-15 INSTANT ANCHOR JUMP */
+html {
+  scroll-behavior: auto;
+}
+
+/* 8B-15 NO REVEAL AFTER SAVE */
+html.app-motion-ready .app-no-motion .app-motion-owner {
+  opacity: 1;
+  transform: none;
+  transition: none;
 }

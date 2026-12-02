@@ -140,8 +140,8 @@ unset($_SESSION['sales_message'], $_SESSION['sales_message_type']);
             <div class="product-grid app-sales-grid" id="sale-menu-grid">
                 <?php foreach ($menuItems as $menuItem): ?>
                     <article class="product-card app-sales-menu-item" data-category-id="<?= (int) $menuItem['category_id'] ?>">
-                        <div class="product-photo app-sales-photo"<?php if (!empty($menuItem['image_url'])): ?> style="background-image: url('<?= e((string) $menuItem['image_url']) ?>')"<?php endif; ?>><span class="product-tag"><?= e((string) $menuItem['category_name']) ?></span></div>
                         <div class="product-body">
+                            <span class="product-tag"><?= e((string) $menuItem['category_name']) ?></span>
                             <div class="product-title-row"><h3><?= e((string) $menuItem['name']) ?></h3><span class="product-price"><?= e(peso((string) $menuItem['price'])) ?></span></div>
                             <p><?= e((string) ($menuItem['description'] ?: 'Made fresh for the sale log.')) ?></p>
                             <div class="product-bottom"><small>Available</small><button class="add-button app-sales-add-button" type="button" data-add-item data-item-id="<?= (int) $menuItem['id'] ?>" data-item-name="<?= e((string) $menuItem['name']) ?>" data-item-price="<?= e((string) $menuItem['price']) ?>">Add</button></div>

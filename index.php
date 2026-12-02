@@ -10,11 +10,13 @@ require __DIR__ . '/includes/header.php';
 $viewer = current_user();
 ?>
 <main class="app-page-shell app-home-page">
-    <p class="eyebrow">KapetBahay Café</p>
+    <div class="app-home-eyebrow-row">
+        <p class="eyebrow">KapetBahay Café</p>
+        <div class="app-status-row"><span class="app-status-badge"><?= e(ucfirst($viewer['role'])) ?> access</span></div>
+    </div>
     <h1>Hello, <br> <?= e($viewer['name']) ?>.</h1>
     <!-- Keep the shared home message focused on staff-permitted sales work. -->
     <p class="app-page-intro">Your secure café workspace is ready. Record sales and keep the café day moving.</p>
-    <div class="app-status-row"><span class="app-status-badge"><?= e(ucfirst($viewer['role'])) ?> access</span></div>
     <div class="app-home-buttons">
     <a class="primary-button app-home-sale-button app-btn-primary" href="<?= e(BASE_URL) ?>/staff/sales.php">Record sale</a>
     <?php if ($viewer['role'] === 'owner'): ?>
