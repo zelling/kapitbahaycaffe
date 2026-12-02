@@ -2162,3 +2162,10 @@ main.app-owner-page .app-page-heading > button[data-modal-open]::before {
   left: 0;
   top: 0;
 }
+
+/* 8B-12 MENU CARD TAG */
+.product-body .product-tag {
+  position: static;
+  display: inline-block;
+  margin-bottom: 10px;
+}

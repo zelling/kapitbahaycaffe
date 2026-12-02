@@ -193,13 +193,10 @@ require __DIR__ . '/../includes/header.php';
         <div class="product-grid">
         <?php foreach ($menuItems as $item): ?>
         <article class="product-card">
-        <div class="product-photo app-menu-photo"<?php if (!empty($item['image_url'])): ?>
-            style="background-image: url('<?= e($item['image_url']) ?>')"<?php endif; ?>>
+        <div class="product-body">
         <span class="product-tag">
         <?= e($item['category_name']) ?>
         </span>
-        </div>
-        <div class="product-body">
         <div class="product-title-row">
         <h3>
         <?= e($item['name']) ?>
