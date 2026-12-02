@@ -104,24 +104,46 @@ if (isset($_GET['edit'])) {
 
 $menus = $pdo->query('SELECT id, name FROM menu_items WHERE is_archived = 0 ORDER BY name')->fetchAll();
 $ingredients = $pdo->query('SELECT id, name, unit FROM ingredients WHERE is_archived = 0 ORDER BY name')->fetchAll();
-$countStatement = $pdo->prepare('SELECT COUNT(*) FROM recipes');
+$countStatement = $pdo->prepare('SELECT COUNT(*) FROM menu_items WHERE is_archived = 0');
 $countStatement->execute();
-$totalItems = (int) $countStatement->fetchColumn();
-$page = app_page_number($totalItems, PAGE_SIZE);
-$pages = max(1, (int) ceil($totalItems / PAGE_SIZE));
+$totalMenuItems = (int) $countStatement->fetchColumn();
+$page = app_page_number($totalMenuItems, PAGE_SIZE);
+$pages = max(1, (int) ceil($totalMenuItems / PAGE_SIZE));
 $offset = ($page - 1) * PAGE_SIZE;
 $statement = $pdo->prepare(
-    'SELECT r.*, m.name AS menu_name, i.name AS ingredient_name, i.unit
-     FROM recipes r
-     JOIN menu_items m ON m.id = r.menu_item_id
-     JOIN ingredients i ON i.id = r.ingredient_id
-     ORDER BY m.name, i.name
-     LIMIT :limit OFFSET :offset'
+    'SELECT m.id AS menu_item_id, m.name AS menu_name, r.id AS recipe_id,
+            r.ingredient_id, r.qty_per_item, i.name AS ingredient_name, i.unit
+     FROM (
+         SELECT id, name
+         FROM menu_items
+         WHERE is_archived = 0
+         ORDER BY name
+         LIMIT :limit OFFSET :offset
+     ) m
+     LEFT JOIN recipes r ON r.menu_item_id = m.id
+     LEFT JOIN ingredients i ON i.id = r.ingredient_id
+     ORDER BY m.name, i.name'
 );
 $statement->bindValue(':limit', PAGE_SIZE, PDO::PARAM_INT);
 $statement->bindValue(':offset', $offset, PDO::PARAM_INT);
 $statement->execute();
 $rows = $statement->fetchAll();
+$recipeGroups = [];
+foreach ($rows as $row) {
+    $menuItemId = (int) $row['menu_item_id'];
+    if (!isset($recipeGroups[$menuItemId])) {
+        $recipeGroups[$menuItemId] = [
+            'id' => $menuItemId,
+            'name' => (string) $row['menu_name'],
+            'components' => [],
+        ];
+    }
+
+    if ($row['recipe_id'] !== null) {
+        $recipeGroups[$menuItemId]['components'][] = $row;
+    }
+}
+$openMenuItemId = (int) ($edit['menu_item_id'] ?? 0);
 
 $page_title = 'Recipes';
 $theme = 'owner';
@@ -199,41 +221,45 @@ require __DIR__ . '/../includes/header.php';
         </dialog>
 
         <section class="app-list-card app-owner-list">
-            <div class="app-table-wrap app-table-scroll">
-                <table class="app-table app-owner-table">
-                    <thead>
-                        <tr>
-                            <th>Menu item</th>
-                            <th>Ingredient</th>
-                            <th>Quantity</th>
-                            <th>Actions</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <?php foreach ($rows as $row): ?>
-                            <tr>
-                                <td><?= e((string) $row['menu_name']) ?></td>
-                                <td>
-                                    <?= e((string) $row['ingredient_name']) ?>
-                                    <small><?= e((string) $row['unit']) ?></small>
-                                </td>
-                                <td class="app-number"><?= e((string) $row['qty_per_item']) ?></td>
-                                <td>
-                                    <a class="app-table-link app-icon-button" href="?edit=<?= (int) $row['id'] ?>" aria-label="Edit" title="Edit"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/></svg><span class="app-sr-only">Edit</span></a>
-                                    <form method="post" class="app-inline-form">
-                                        <input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>">
-                                        <input type="hidden" name="id" value="<?= (int) $row['id'] ?>">
-                                        <input type="hidden" name="action" value="delete">
-                                        <button class="app-table-link app-icon-button app-icon-danger" aria-label="Remove" title="Remove"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/><line x1="10" x2="10" y1="11" y2="17"/><line x1="14" x2="14" y1="11" y2="17"/></svg><span class="app-sr-only">Remove</span></button>
-                                    </form>
-                                </td>
-                            </tr>
-                        <?php endforeach; ?>
-                    </tbody>
-                </table>
-            </div>
-            <?php if ($rows === []): ?>
-                <p class="app-empty-state app-owner-empty">No recipe rows are available.</p>
+            <?php foreach ($recipeGroups as $group): ?>
+                <details class="app-recipe-group"<?= (int) $group['id'] === $openMenuItemId ? ' open' : '' ?>>
+                    <summary class="app-recipe-summary">
+                        <span><?= e($group['name']) ?></span>
+                        <span><?= e((string) count($group['components'])) ?> component(s)</span>
+                    </summary>
+                    <div class="app-recipe-panel">
+                        <?php if ($group['components'] === []): ?>
+                            <p class="app-empty-state app-owner-empty">No recipe yet.</p>
+                        <?php else: ?>
+                            <div class="app-recipe-components">
+                                <?php foreach ($group['components'] as $row): ?>
+                                    <div class="app-recipe-component">
+                                        <div>
+                                            <strong><?= e((string) $row['ingredient_name']) ?></strong>
+                                            <small><?= e((string) $row['unit']) ?></small>
+                                        </div>
+                                        <span class="app-number"><?= e((string) $row['qty_per_item']) ?></span>
+                                        <div class="app-recipe-actions">
+                                            <a class="app-table-link app-icon-button" href="?edit=<?= (int) $row['recipe_id'] ?>" aria-label="Edit" title="Edit"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/></svg><span class="app-sr-only">Edit</span></a>
+                                            <form method="post" class="app-inline-form">
+                                                <input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>">
+                                                <input type="hidden" name="id" value="<?= (int) $row['recipe_id'] ?>">
+                                                <input type="hidden" name="action" value="delete">
+                                                <button class="app-table-link app-icon-button app-icon-danger" aria-label="Remove" title="Remove"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/><line x1="10" x2="10" y1="11" y2="17"/><line x1="14" x2="14" y1="11" y2="17"/></svg><span class="app-sr-only">Remove</span></button>
+                                            </form>
+                                        </div>
+                                    </div>
+                                <?php endforeach; ?>
+                            </div>
+                        <?php endif; ?>
+                        <button class="app-btn-primary" type="button" data-modal-open="recipe-form-modal">
+                            Add component
+                        </button>
+                    </div>
+                </details>
+            <?php endforeach; ?>
+            <?php if ($recipeGroups === []): ?>
+                <p class="app-empty-state app-owner-empty">No menu items are available.</p>
             <?php endif; ?>
             <?php app_render_pagination($page, $pages, []); ?>
         </section>
