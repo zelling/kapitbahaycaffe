@@ -138,7 +138,13 @@ require __DIR__ . '/../includes/header.php';
         <li aria-current="page">Menu</li>
     </ol></nav>
     <div class="menu-heading app-page-heading">
-        <div><h2>Menu management<span>.</span></h2></div>
+        <div><h2><?php
+            if ($showArchived) {
+                echo 'Archived (' . (int) $archivedCount . ')';
+            } else {
+                echo 'Menu management';
+            }
+        ?><span>.</span></h2></div>
         <a class="app-toggle-link app-archive-button" href="<?= e(BASE_URL) ?>/owner/menu.php<?= $showArchived ? '' : '?archived=1' ?>"><?= $showArchived ? 'Back to active' : 'Archived (' . $archivedCount . ')' ?></a>
         <button class="app-btn-primary" type="button" data-modal-open="menu-form-modal">Add menu item</button>
     </div>

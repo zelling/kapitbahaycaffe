@@ -114,7 +114,13 @@ require __DIR__ . '/../includes/header.php';
     </ol></nav>
     <div class="app-page-heading">
         <div>
-            <h1>Ingredients<span>.</span></h1>
+            <h1><?php
+                if ($archived) {
+                    echo 'Archived (' . (int) $archivedCount . ')';
+                } else {
+                    echo 'Ingredients';
+                }
+            ?><span>.</span></h1>
         </div>
         <a class="app-toggle-link app-archive-button" href="<?= e(BASE_URL) ?>/owner/ingredients.php<?= $archived ? '' : '?archived=1' ?>">
             <?= $archived ? 'Back to active' : 'Archived (' . $archivedCount . ')' ?>

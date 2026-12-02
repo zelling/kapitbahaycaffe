@@ -93,7 +93,13 @@ require __DIR__ . '/../includes/header.php';
         <li aria-current="page">Categories</li>
     </ol></nav>
     <div class="app-page-heading">
-        <div><h1>Categories<span>.</span></h1></div>
+        <div><h1><?php
+            if ($archived) {
+                echo 'Archived (' . (int) $archivedCount . ')';
+            } else {
+                echo 'Categories';
+            }
+        ?><span>.</span></h1></div>
         <a class="app-toggle-link app-archive-button" href="<?= e(BASE_URL) ?>/owner/categories.php<?= $archived ? '' : '?archived=1' ?>"><?= $archived ? 'Back to active' : 'Archived (' . $archivedCount . ')' ?></a>
         <button class="app-btn-primary" type="button" data-modal-open="category-form-modal">Add category</button>
     </div>
