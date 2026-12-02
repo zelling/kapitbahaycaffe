@@ -2,6 +2,7 @@
 declare(strict_types=1);
 
 require_once __DIR__ . '/../includes/auth.php';
+require_once __DIR__ . '/../includes/pagination.php';
 require_role('owner');
 
 // Store a success message and return to the ingredient list.
@@ -85,7 +86,20 @@ if (isset($_GET['edit'])) {
     $editing = $statement->fetch() ?: null;
 }
 $archived = isset($_GET['archived']);
-$rows = $pdo->query('SELECT * FROM ingredients ' . ($archived ? 'WHERE is_archived = 1 ' : 'WHERE is_archived = 0 ') . 'ORDER BY name')->fetchAll();
+$where = $archived ? 'is_archived = 1' : 'is_archived = 0';
+$countStatement = $pdo->prepare('SELECT COUNT(*) FROM ingredients WHERE ' . $where);
+$countStatement->execute();
+$totalItems = (int) $countStatement->fetchColumn();
+$page = app_page_number($totalItems, PAGE_SIZE);
+$pages = max(1, (int) ceil($totalItems / PAGE_SIZE));
+$offset = ($page - 1) * PAGE_SIZE;
+$statement = $pdo->prepare(
+    'SELECT * FROM ingredients WHERE ' . $where . ' ORDER BY name LIMIT :limit OFFSET :offset'
+);
+$statement->bindValue(':limit', PAGE_SIZE, PDO::PARAM_INT);
+$statement->bindValue(':offset', $offset, PDO::PARAM_INT);
+$statement->execute();
+$rows = $statement->fetchAll();
 $archivedCount = (int) $pdo->query(
     'SELECT COUNT(*) FROM ingredients WHERE is_archived = 1'
 )->fetchColumn();
@@ -188,6 +202,7 @@ require __DIR__ . '/../includes/header.php';
             <?php if ($rows === []): ?>
                 <p class="app-empty-state app-owner-empty"><?= $archived ? 'No archived ingredients.' : 'No ingredients are available.' ?></p>
             <?php endif; ?>
+            <?php app_render_pagination($page, $pages, $archived ? ['archived' => 1] : []); ?>
         </section>
     </section>
 </main>

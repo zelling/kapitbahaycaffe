@@ -2,6 +2,7 @@
 declare(strict_types=1);
 
 require_once __DIR__ . '/../includes/auth.php';
+require_once __DIR__ . '/../includes/pagination.php';
 require_role('owner');
 
 function category_go(string $message): never
@@ -65,7 +66,20 @@ if (isset($_GET['edit'])) {
 }
 
 $archived = isset($_GET['archived']);
-$rows = $pdo->query('SELECT * FROM categories ' . ($archived ? 'WHERE is_archived = 1 ' : 'WHERE is_archived = 0 ') . 'ORDER BY name')->fetchAll();
+$where = $archived ? 'is_archived = 1' : 'is_archived = 0';
+$countStatement = $pdo->prepare('SELECT COUNT(*) FROM categories WHERE ' . $where);
+$countStatement->execute();
+$totalItems = (int) $countStatement->fetchColumn();
+$page = app_page_number($totalItems, PAGE_SIZE);
+$pages = max(1, (int) ceil($totalItems / PAGE_SIZE));
+$offset = ($page - 1) * PAGE_SIZE;
+$statement = $pdo->prepare(
+    'SELECT * FROM categories WHERE ' . $where . ' ORDER BY name LIMIT :limit OFFSET :offset'
+);
+$statement->bindValue(':limit', PAGE_SIZE, PDO::PARAM_INT);
+$statement->bindValue(':offset', $offset, PDO::PARAM_INT);
+$statement->execute();
+$rows = $statement->fetchAll();
 $archivedCount = (int) $pdo->query(
     'SELECT COUNT(*) FROM categories WHERE is_archived = 1'
 )->fetchColumn();
@@ -94,7 +108,7 @@ require __DIR__ . '/../includes/header.php';
             <button class="primary-button app-btn-primary" type="submit"><?= $editing ? 'Save changes' : 'Add category' ?></button>
             <?php if ($editing): ?><a class="app-cancel-link" href="<?= e(BASE_URL) ?>/owner/categories.php">Cancel</a><?php endif; ?>
         </form>
-        <section class="app-list-card app-owner-list"><h2><?= $archived ? 'Archived categories' : 'All categories' ?></h2><div class="app-table-wrap app-table-scroll"><table class="app-table app-owner-table"><thead><tr><th>Name</th><th>Status</th><th>Actions</th></tr></thead><tbody><?php foreach ($rows as $row): ?><tr><td><?= e($row['name']) ?></td><td><span class="app-status-badge"><?= $row['is_archived'] ? 'Archived' : 'Active' ?></span></td><td><a class="app-table-link app-icon-button" href="?edit=<?= (int) $row['id'] ?>" aria-label="Edit" title="Edit"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/></svg><span class="app-sr-only">Edit</span></a><form method="post" class="app-inline-form"><input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>"><input type="hidden" name="id" value="<?= (int) $row['id'] ?>"><input type="hidden" name="action" value="<?= $row['is_archived'] ? 'restore' : 'archive' ?>"><button class="app-table-link app-icon-button<?= $row['is_archived'] ? '' : ' app-icon-danger' ?>" type="submit" aria-label="<?= $row['is_archived'] ? 'Restore' : 'Archive' ?>" title="<?= $row['is_archived'] ? 'Restore' : 'Archive' ?>"><?php if ($row['is_archived']): ?><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg><?php else: ?><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect width="20" height="5" x="2" y="3" rx="1"/><path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8"/><path d="M10 12h4"/></svg><?php endif; ?><span class="app-sr-only"><?= $row['is_archived'] ? 'Restore' : 'Archive' ?></span></button></form></td></tr><?php endforeach; ?></tbody></table></div><?php if ($rows === []): ?><p class="app-empty-state app-owner-empty"><?= $archived ? 'No archived categories.' : 'No categories are available.' ?></p><?php endif; ?></section>
+        <section class="app-list-card app-owner-list"><h2><?= $archived ? 'Archived categories' : 'All categories' ?></h2><div class="app-table-wrap app-table-scroll"><table class="app-table app-owner-table"><thead><tr><th>Name</th><th>Status</th><th>Actions</th></tr></thead><tbody><?php foreach ($rows as $row): ?><tr><td><?= e($row['name']) ?></td><td><span class="app-status-badge"><?= $row['is_archived'] ? 'Archived' : 'Active' ?></span></td><td><a class="app-table-link app-icon-button" href="?edit=<?= (int) $row['id'] ?>" aria-label="Edit" title="Edit"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/></svg><span class="app-sr-only">Edit</span></a><form method="post" class="app-inline-form"><input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>"><input type="hidden" name="id" value="<?= (int) $row['id'] ?>"><input type="hidden" name="action" value="<?= $row['is_archived'] ? 'restore' : 'archive' ?>"><button class="app-table-link app-icon-button<?= $row['is_archived'] ? '' : ' app-icon-danger' ?>" type="submit" aria-label="<?= $row['is_archived'] ? 'Restore' : 'Archive' ?>" title="<?= $row['is_archived'] ? 'Restore' : 'Archive' ?>"><?php if ($row['is_archived']): ?><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg><?php else: ?><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect width="20" height="5" x="2" y="3" rx="1"/><path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8"/><path d="M10 12h4"/></svg><?php endif; ?><span class="app-sr-only"><?= $row['is_archived'] ? 'Restore' : 'Archive' ?></span></button></form></td></tr><?php endforeach; ?></tbody></table></div><?php if ($rows === []): ?><p class="app-empty-state app-owner-empty"><?= $archived ? 'No archived categories.' : 'No categories are available.' ?></p><?php endif; ?><?php app_render_pagination($page, $pages, $archived ? ['archived' => 1] : []); ?></section>
     </section>
 </main>
 <?php require __DIR__ . '/../includes/footer.php'; ?>

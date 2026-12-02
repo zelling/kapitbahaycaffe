@@ -2,6 +2,7 @@
 declare(strict_types=1);
 
 require_once __DIR__ . '/../includes/auth.php';
+require_once __DIR__ . '/../includes/pagination.php';
 require_role('owner');
 
 // Store a success message and return to the recipe list.
@@ -103,13 +104,24 @@ if (isset($_GET['edit'])) {
 
 $menus = $pdo->query('SELECT id, name FROM menu_items WHERE is_archived = 0 ORDER BY name')->fetchAll();
 $ingredients = $pdo->query('SELECT id, name, unit FROM ingredients WHERE is_archived = 0 ORDER BY name')->fetchAll();
-$rows = $pdo->query(
+$countStatement = $pdo->prepare('SELECT COUNT(*) FROM recipes');
+$countStatement->execute();
+$totalItems = (int) $countStatement->fetchColumn();
+$page = app_page_number($totalItems, PAGE_SIZE);
+$pages = max(1, (int) ceil($totalItems / PAGE_SIZE));
+$offset = ($page - 1) * PAGE_SIZE;
+$statement = $pdo->prepare(
     'SELECT r.*, m.name AS menu_name, i.name AS ingredient_name, i.unit
      FROM recipes r
      JOIN menu_items m ON m.id = r.menu_item_id
      JOIN ingredients i ON i.id = r.ingredient_id
-     ORDER BY m.name, i.name'
-)->fetchAll();
+     ORDER BY m.name, i.name
+     LIMIT :limit OFFSET :offset'
+);
+$statement->bindValue(':limit', PAGE_SIZE, PDO::PARAM_INT);
+$statement->bindValue(':offset', $offset, PDO::PARAM_INT);
+$statement->execute();
+$rows = $statement->fetchAll();
 
 $page_title = 'Recipes';
 $theme = 'owner';
@@ -216,6 +228,7 @@ require __DIR__ . '/../includes/header.php';
             <?php if ($rows === []): ?>
                 <p class="app-empty-state app-owner-empty">No recipe rows are available.</p>
             <?php endif; ?>
+            <?php app_render_pagination($page, $pages, []); ?>
         </section>
     </section>
 </main>
