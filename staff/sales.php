@@ -131,6 +131,14 @@ unset($_SESSION['sales_message'], $_SESSION['sales_message_type']);
     <div class="app-sales-layout">
         <section class="app-sales-menu app-sales-picker" aria-labelledby="sale-menu-heading">
             <h3 id="sale-menu-heading" class="app-visually-hidden">Available menu items</h3>
+            <div class="app-menu-search app-sales-search" role="search">
+                <div class="app-menu-search-field">
+                    <label class="app-menu-search-label" for="sales-search">
+                        Search menu items</label>
+                    <input class="app-menu-search-input" id="sales-search"
+                        type="search" maxlength="100" autocomplete="off">
+                </div>
+            </div>
             <nav class="category-row app-sales-category-row" aria-label="Filter menu categories">
                 <button class="category-pill app-sales-category-control active" type="button" data-category-filter="all" aria-pressed="true">Everything</button>
                 <?php foreach ($categories as $categoryId => $categoryName): ?>
@@ -149,6 +157,9 @@ unset($_SESSION['sales_message'], $_SESSION['sales_message_type']);
                     </article>
                 <?php endforeach; ?>
             </div>
+            <p class="app-empty-state app-sales-search-empty" hidden>
+                No items found.
+            </p>
             <?php if ($menuItems === []): ?><p class="app-sales-empty-menu app-empty-state">No menu items are available to record.</p><?php endif; ?>
         </section>
         <aside class="app-sale-panel app-sales-summary" aria-labelledby="sale-list-heading">
@@ -166,4 +177,5 @@ unset($_SESSION['sales_message'], $_SESSION['sales_message_type']);
     </div>
 </main>
 <script src="<?= e(BASE_URL) ?>/assets/js/sales.js"></script>
+<script src="<?= e(BASE_URL) ?>/assets/js/sales_search.js"></script>
 <?php require __DIR__ . '/../includes/footer.php'; ?>

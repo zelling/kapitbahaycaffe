@@ -2301,3 +2301,16 @@ main .app-sales-menu .product-card[hidden] {
   scrollbar-gutter: stable;
   padding-right: 0;
 }
+
+/* 8B-23 SALES SEARCH */
+main .app-sales-menu .product-card[data-search-hidden] {
+  display: none;
+}
+
+.app-sales-search-empty[hidden] {
+  display: none;
+}
+
+.app-sales-search {
+  margin-bottom: 12px;
+}
