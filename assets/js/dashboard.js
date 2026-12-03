@@ -4,6 +4,15 @@
     const productCanvas = document.getElementById('product-chart');
     const ingredientCanvas = document.getElementById('ingredient-chart');
     const charts = new Map();
+    const TOP_N = 10;
+
+    const selectTopItems = (items, key) => items
+        .filter((item) => Number(item[key]) > 0)
+        .sort((left, right) => {
+            const valueOrder = Number(right[key]) - Number(left[key]);
+            return valueOrder || String(left.name).localeCompare(String(right.name));
+        })
+        .slice(0, TOP_N);
 
     if (!productCanvas || !ingredientCanvas || !window.Chart) {
         return;
@@ -58,6 +67,7 @@
             options: {
                 responsive: true,
                 maintainAspectRatio: false,
+                indexAxis: 'y',
                 plugins: {
                     legend: { display: false },
                     tooltip: {
@@ -68,13 +78,13 @@
                 },
                 scales: {
                     x: {
-                        ticks: { color: ink },
-                        grid: { display: false },
-                    },
-                    y: {
                         beginAtZero: true,
                         ticks: { color: ink, precision: 0 },
                         grid: { color: sage },
+                    },
+                    y: {
+                        ticks: { color: ink },
+                        grid: { display: false },
                     },
                 },
             },
@@ -95,29 +105,32 @@
                 throw new Error(data.error || 'The analytics request failed.');
             }
 
-            const productItems = data.products.items;
+            const topProducts = selectTopItems(data.products.items, 'units');
             const productDrawn = makeBarChart(
                 productCanvas,
-                productItems.map((item) => item.name),
-                productItems.map((item) => item.units),
+                topProducts.map((item) => item.name),
+                topProducts.map((item) => item.units),
                 terra,
                 'Units sold',
-                (context) => `${context.label}: ${context.parsed.y} sold`,
+                (context) => `${context.label}: ${context.parsed.x} sold`,
             );
             if (!productDrawn) {
                 showMessage('product-chart-message', 'No sales were recorded for this range.');
             }
 
-            const ingredientItems = data.ingredients.usage;
+            const topIngredients = selectTopItems(
+                data.ingredients.usage,
+                'total_usage',
+            );
             const ingredientDrawn = makeBarChart(
                 ingredientCanvas,
-                ingredientItems.map((item) => `${item.name} (${item.unit})`),
-                ingredientItems.map((item) => item.total_usage),
+                topIngredients.map((item) => `${item.name} (${item.unit})`),
+                topIngredients.map((item) => item.total_usage),
                 terra,
                 'Ingredient usage',
                 (context) => {
-                    const item = ingredientItems[context.dataIndex];
-                    return `${item.name}: ${context.parsed.y} ${item.unit}`;
+                    const item = topIngredients[context.dataIndex];
+                    return `${item.name}: ${context.parsed.x} ${item.unit}`;
                 },
             );
             if (!ingredientDrawn) {

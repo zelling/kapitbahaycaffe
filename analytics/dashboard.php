@@ -195,6 +195,7 @@ require __DIR__ . '/../includes/header.php';
             <h4>Units sold per item</h4>
             <div class="app-chart-box"><canvas id="product-chart" aria-label="Units sold per menu item" role="img"></canvas></div>
             <p id="product-chart-message" class="app-chart-message" hidden></p>
+            <p class="app-dashboard-note">Top 10 shown. See the table for all items.</p>
         </article>
     </section>
 
@@ -259,6 +260,7 @@ require __DIR__ . '/../includes/header.php';
         <article class="app-dashboard-panel">
             <div class="app-chart-box"><canvas id="ingredient-chart" aria-label="Ingredient usage" role="img"></canvas></div>
             <p id="ingredient-chart-message" class="app-chart-message" hidden></p>
+            <p class="app-dashboard-note">Top 10 by quantity. Units differ (ml, g, pcs).</p>
         </article>
     </section>
 </main>
