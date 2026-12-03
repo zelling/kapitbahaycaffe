@@ -41,6 +41,72 @@ try {
     $ingredients = ['usage' => [], 'most' => [], 'least' => [], 'remaining' => []];
 }
 
+$unitsSort = isset($_GET['units_sort']) && is_string($_GET['units_sort'])
+    && in_array($_GET['units_sort'], ['asc', 'desc'], true)
+    ? $_GET['units_sort']
+    : '';
+$stockSort = isset($_GET['stock_sort']) && is_string($_GET['stock_sort'])
+    && in_array($_GET['stock_sort'], ['asc', 'desc'], true)
+    ? $_GET['stock_sort']
+    : '';
+
+$productRows = $products['items'];
+if ($unitsSort !== '') {
+    usort($productRows, static function (array $left, array $right) use ($unitsSort): int {
+        $comparison = (int) $left['units'] <=> (int) $right['units'];
+        if ($unitsSort === 'desc') {
+            $comparison *= -1;
+        }
+        if ($comparison !== 0) {
+            return $comparison;
+        }
+        return strcmp((string) $left['name'], (string) $right['name']);
+    });
+}
+
+$stockRows = $ingredients['remaining'];
+if ($stockSort !== '') {
+    usort($stockRows, static function (array $left, array $right) use ($stockSort): int {
+        $comparison = (float) $left['remaining'] <=> (float) $right['remaining'];
+        if ($stockSort === 'desc') {
+            $comparison *= -1;
+        }
+        if ($comparison !== 0) {
+            return $comparison;
+        }
+        return strcmp((string) $left['name'], (string) $right['name']);
+    });
+}
+
+$sortLink = static function (string $key, string $value, string $anchor) use (
+    $rangeInput,
+    $unitsSort,
+    $stockSort
+): string {
+    $selectedRangeForLink = (string) ($rangeInput['range'] ?? '30days');
+    $query = ['range' => $selectedRangeForLink];
+    if (
+        $selectedRangeForLink === 'custom'
+        && isset($rangeInput['from'], $rangeInput['to'])
+        && is_string($rangeInput['from'])
+        && is_string($rangeInput['to'])
+    ) {
+        $query['from'] = $rangeInput['from'];
+        $query['to'] = $rangeInput['to'];
+    }
+    if ($key !== 'units_sort' && $unitsSort !== '') {
+        $query['units_sort'] = $unitsSort;
+    }
+    if ($key !== 'stock_sort' && $stockSort !== '') {
+        $query['stock_sort'] = $stockSort;
+    }
+    if ($value !== '') {
+        $query[$key] = $value;
+    }
+    return BASE_URL . '/analytics/dashboard.php?'
+        . http_build_query($query) . '#' . $anchor;
+};
+
 $hasSales = (int) $sales['number_of_sales'] > 0;
 $hasIngredientUsage = false;
 foreach ($ingredients['usage'] as $ingredient) {
@@ -109,7 +175,18 @@ require __DIR__ . '/../includes/header.php';
                 <article class="app-dashboard-panel app-dashboard-best-least"><h4>Best and least sold</h4><p><span>Best</span><strong><?= e((string) ($products['best']['name'] ?? 'No sales yet')) ?></strong></p><p><span>Least</span><strong><?= e((string) ($products['least']['name'] ?? 'No items yet')) ?></strong></p></article>
             </div>
         <?php endif; ?>
-        <div class="app-dashboard-table-wrap"><table class="app-table app-owner-table"><thead><tr><th>Menu item</th><th class="app-number">Units</th><th class="app-number">Revenue</th><th>Performance</th></tr></thead><tbody><?php if (!$hasSales): ?><tr><td colspan="4">No sales were recorded for this range.</td></tr><?php else: ?><?php foreach ($products['items'] as $item): ?><tr><td><?= e((string) $item['name']) ?></td><td class="app-number"><?= (int) $item['units'] ?></td><td class="app-number"><?= e(peso((float) $item['revenue'])) ?></td><td><span class="app-performance-badge app-performance-<?= e((string) $item['performance']) ?>"><?= e(ucfirst((string) $item['performance'])) ?></span></td></tr><?php endforeach; ?><?php endif; ?></tbody></table></div>
+        <div id="performance-sort" class="app-sort-links" aria-label="Sort product performance by units">
+            <a class="app-dashboard-filter<?= $unitsSort === ''
+                ? ' app-dashboard-filter-current' : '' ?>"
+                href="<?= e($sortLink('units_sort', '', 'performance-sort')) ?>">Default</a>
+            <a class="app-dashboard-filter<?= $unitsSort === 'asc'
+                ? ' app-dashboard-filter-current' : '' ?>"
+                href="<?= e($sortLink('units_sort', 'asc', 'performance-sort')) ?>">Low to high</a>
+            <a class="app-dashboard-filter<?= $unitsSort === 'desc'
+                ? ' app-dashboard-filter-current' : '' ?>"
+                href="<?= e($sortLink('units_sort', 'desc', 'performance-sort')) ?>">High to low</a>
+        </div>
+        <div class="app-dashboard-table-wrap"><table class="app-table app-owner-table"><thead><tr><th>Menu item</th><th class="app-number">Units</th><th class="app-number">Revenue</th><th>Performance</th></tr></thead><tbody><?php if (!$hasSales): ?><tr><td colspan="4">No sales were recorded for this range.</td></tr><?php else: ?><?php foreach ($productRows as $item): ?><tr><td><?= e((string) $item['name']) ?></td><td class="app-number"><?= (int) $item['units'] ?></td><td class="app-number"><?= e(peso((float) $item['revenue'])) ?></td><td><span class="app-performance-badge app-performance-<?= e((string) $item['performance']) ?>"><?= e(ucfirst((string) $item['performance'])) ?></span></td></tr><?php endforeach; ?><?php endif; ?></tbody></table></div>
     </section>
 
     <section class="app-dashboard-section" aria-labelledby="sales-charts-heading">
@@ -159,7 +236,18 @@ require __DIR__ . '/../includes/header.php';
 
     <section class="app-dashboard-section" aria-labelledby="stock-heading">
         <div class="app-dashboard-section-heading"><span class="eyebrow">REMAINING STOCK</span><h3 id="stock-heading">Estimated on hand<span>.</span></h3></div>
-        <div class="app-dashboard-table-wrap"><table class="app-table app-stock-table app-owner-table"><thead><tr><th>Ingredient</th><th class="app-number">Remaining</th><th class="app-number">Minimum</th><th>Status</th></tr></thead><tbody><?php foreach ($ingredients['remaining'] as $item): ?><tr><td><?= e((string) $item['name']) ?><?php if ($item['negative']): ?><small class="app-negative-note">Check stock count</small><?php endif; ?></td><td class="app-number"><?= e((string) $item['remaining']) ?> <?= e((string) $item['unit']) ?></td><td class="app-number"><?= e((string) $item['min_stock_level']) ?> <?= e((string) $item['unit']) ?></td><td><span class="app-stock-badge app-stock-<?= e((string) $item['status']) ?><?= $item['status'] === 'low' ? ' app-low-badge' : '' ?>"><?= e(ucfirst((string) $item['status'])) ?></span></td></tr><?php endforeach; ?></tbody></table></div>
+        <div id="stock-sort" class="app-sort-links" aria-label="Sort estimated on hand by remaining">
+            <a class="app-dashboard-filter<?= $stockSort === ''
+                ? ' app-dashboard-filter-current' : '' ?>"
+                href="<?= e($sortLink('stock_sort', '', 'stock-sort')) ?>">Default</a>
+            <a class="app-dashboard-filter<?= $stockSort === 'asc'
+                ? ' app-dashboard-filter-current' : '' ?>"
+                href="<?= e($sortLink('stock_sort', 'asc', 'stock-sort')) ?>">Low to high</a>
+            <a class="app-dashboard-filter<?= $stockSort === 'desc'
+                ? ' app-dashboard-filter-current' : '' ?>"
+                href="<?= e($sortLink('stock_sort', 'desc', 'stock-sort')) ?>">High to low</a>
+        </div>
+        <div class="app-dashboard-table-wrap"><table class="app-table app-stock-table app-owner-table"><thead><tr><th>Ingredient</th><th class="app-number">Remaining</th><th class="app-number">Minimum</th><th>Status</th></tr></thead><tbody><?php foreach ($stockRows as $item): ?><tr><td><?= e((string) $item['name']) ?><?php if ($item['negative']): ?><small class="app-negative-note">Check stock count</small><?php endif; ?></td><td class="app-number"><?= e((string) $item['remaining']) ?> <?= e((string) $item['unit']) ?></td><td class="app-number"><?= e((string) $item['min_stock_level']) ?> <?= e((string) $item['unit']) ?></td><td><span class="app-stock-badge app-stock-<?= e((string) $item['status']) ?><?= $item['status'] === 'low' ? ' app-low-badge' : '' ?>"><?= e(ucfirst((string) $item['status'])) ?></span></td></tr><?php endforeach; ?></tbody></table></div>
         <?php if ($ingredients['remaining'] === []): ?>
             <p class="app-empty-state app-owner-empty">No stock records are available.</p>
         <?php endif; ?>

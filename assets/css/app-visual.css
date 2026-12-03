@@ -2277,3 +2277,16 @@ main .app-sales-menu .product-card[hidden] {
   top: 0;
   z-index: 1;
 }
+
+/* ===== 8B-20 TABLE SORT LINKS ===== */
+.app-dashboard-page .app-sort-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0 0 12px;
+}
+
+/* ===== 8B-21 SORT LINK SCROLL OFFSET ===== */
+.app-dashboard-page .app-sort-links {
+  scroll-margin-top: 100px;
+}
