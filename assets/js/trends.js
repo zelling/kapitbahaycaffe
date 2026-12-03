@@ -169,65 +169,121 @@
         const ingredients = Array.isArray(trends.ingredients) ? trends.ingredients : [];
         const weekdayAverages = Array.isArray(trends.weekday_averages) ? trends.weekday_averages : [];
 
+        const dailyDatasets = [
+            {
+                label: 'Units',
+                data: daily.map((day) => number(day.units)),
+                borderColor: '#bf684c',
+                backgroundColor: '#bf684c',
+                tension: 0.25,
+            },
+            {
+                label: '7-day moving average',
+                data: daily.map((day) => number(day.moving_average)),
+                borderColor: '#283b32',
+                borderWidth: 2,
+                borderDash: [5, 4],
+                tension: 0.25,
+            },
+        ];
+        if (trends.enough_data) {
+            dailyDatasets.push({
+                label: 'Previous period',
+                data: daily.map((day) => day.previous_units),
+                borderColor: '#a9b99f',
+                borderWidth: 2,
+                tension: 0.25,
+                pointRadius: 0,
+            });
+        }
+
         chart('app-chart-daily', 'line', {
             labels: daily.map((day) => text(day.date)),
-            datasets: [
-                {
-                    label: 'Units',
-                    data: daily.map((day) => number(day.units)),
-                    borderColor: '#bf684c',
-                    backgroundColor: '#bf684c',
-                    tension: 0.25,
-                },
-                {
-                    label: '7-day moving average',
-                    data: daily.map((day) => number(day.moving_average)),
-                    borderColor: '#283b32',
-                    borderWidth: 2,
-                    borderDash: [5, 4],
-                    tension: 0.25,
-                },
-            ],
+            datasets: dailyDatasets,
         });
+
+        const topChanges = (changes) => [
+            ...changes.filter((item) => item.change > 0)
+                .sort((left, right) => right.change - left.change)
+                .slice(0, 5),
+            ...changes.filter((item) => item.change < 0)
+                .sort((left, right) => left.change - right.change)
+                .slice(0, 5),
+        ];
+        const itemChanges = trends.enough_data
+            ? items.map((item) => ({
+                name: text(item.name),
+                now: number(item.units),
+                before: number(item.previous_units),
+                change: number(item.units) - number(item.previous_units),
+            }))
+            : [];
+        const changedItems = topChanges(itemChanges);
 
         chart('app-chart-items', 'bar', {
-            labels: items.map((item) => text(item.name)),
-            datasets: [
-                {
-                    label: 'Units',
-                    data: items.map((item) => number(item.units)),
-                    backgroundColor: '#bf684c',
-                    borderWidth: 0,
-                    borderRadius: 4,
+            labels: changedItems.map((item) => item.name),
+            datasets: [{
+                label: 'Change in units',
+                data: changedItems.map((item) => item.change),
+                backgroundColor: changedItems.map((item) => (
+                    item.change > 0 ? '#283b32' : '#bf684c'
+                )),
+                borderWidth: 0,
+                borderRadius: 4,
+            }],
+        }, {
+            indexAxis: 'y',
+            plugins: {
+                legend: { display: false },
+                tooltip: {
+                    callbacks: {
+                        afterLabel: (context) => {
+                            const item = changedItems[context.dataIndex];
+                            return `Now ${item.now}, before ${item.before}`;
+                        },
+                    },
                 },
-                {
-                    label: 'Previous units',
-                    data: items.map((item) => number(item.previous_units)),
-                    backgroundColor: '#a9b99f',
-                    borderWidth: 0,
-                    borderRadius: 4,
-                },
-            ],
+            },
         });
 
+        const ingredientChanges = trends.enough_data
+            ? ingredients
+                .filter((ingredient) => ingredient.percent_change !== null)
+                .map((ingredient) => ({
+                    name: text(ingredient.name),
+                    unit: text(ingredient.unit),
+                    now: number(ingredient.total_usage),
+                    before: number(ingredient.previous_total_usage),
+                    change: number(ingredient.percent_change),
+                }))
+            : [];
+        const changedIngredients = topChanges(ingredientChanges);
+
         chart('app-chart-ingredients', 'bar', {
-            labels: ingredients.map((ingredient) => `${text(ingredient.name)} (${text(ingredient.unit)})`),
-            datasets: [
-                {
-                    label: 'Usage',
-                    data: ingredients.map((ingredient) => number(ingredient.total_usage)),
-                    backgroundColor: '#bf684c',
-                    borderWidth: 0,
-                    borderRadius: 4,
+            labels: changedIngredients.map((ingredient) => ingredient.name),
+            datasets: [{
+                label: 'Change (%)',
+                data: changedIngredients.map((ingredient) => ingredient.change),
+                backgroundColor: changedIngredients.map((ingredient) => (
+                    ingredient.change > 0 ? '#283b32' : '#bf684c'
+                )),
+                borderWidth: 0,
+                borderRadius: 4,
+            }],
+        }, {
+            indexAxis: 'y',
+            plugins: {
+                legend: { display: false },
+                tooltip: {
+                    callbacks: {
+                        afterLabel: (context) => {
+                            const ingredient = changedIngredients[context.dataIndex];
+                            return `Now ${ingredient.now} ${ingredient.unit}, before `
+                                + `${ingredient.before} ${ingredient.unit}`;
+                        },
+                    },
                 },
-                {
-                    label: 'Previous usage',
-                    data: ingredients.map((ingredient) => number(ingredient.previous_total_usage)),
-                    backgroundColor: '#a9b99f',
-                    borderWidth: 0,
-                    borderRadius: 4,
-                },
-            ],
+            },
         });
 
         chart('app-chart-weekday', 'bar', {

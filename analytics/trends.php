@@ -103,15 +103,29 @@ require __DIR__ . '/../includes/header.php';
         <div class="app-trends-chart-grid">
             <article class="app-dashboard-panel">
                 <h4>Daily units</h4>
-                <div class="app-trends-chart-box"><canvas id="app-chart-daily" aria-label="Daily units and moving average" role="img"></canvas></div>
+                <div class="app-trends-chart-box">
+                    <canvas id="app-chart-daily"
+                        aria-label="Daily units, moving average and previous period"
+                        role="img"></canvas>
+                </div>
             </article>
             <article class="app-dashboard-panel">
-                <h4>Item comparison</h4>
-                <div class="app-trends-chart-box"><canvas id="app-chart-items" aria-label="Menu item trend comparison" role="img"></canvas></div>
+                <h4>Biggest item changes</h4>
+                <p class="app-dashboard-note">Top 5 up and top 5 down, by change in units.</p>
+                <div class="app-trends-chart-box">
+                    <canvas id="app-chart-items"
+                        aria-label="Top 5 rising and top 5 falling menu items"
+                        role="img"></canvas>
+                </div>
             </article>
             <article class="app-dashboard-panel">
-                <h4>Ingredient usage</h4>
-                <div class="app-trends-chart-box"><canvas id="app-chart-ingredients" aria-label="Ingredient usage comparison" role="img"></canvas></div>
+                <h4>Biggest ingredient changes</h4>
+                <p class="app-dashboard-note">Top 5 up and top 5 down, by percent change.</p>
+                <div class="app-trends-chart-box">
+                    <canvas id="app-chart-ingredients"
+                        aria-label="Top 5 rising and top 5 falling ingredients by percent"
+                        role="img"></canvas>
+                </div>
             </article>
             <article class="app-dashboard-panel">
                 <h4>Average by weekday</h4>

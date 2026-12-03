@@ -297,7 +297,13 @@ function trends_daily_map(PDO $pdo, string $from, string $to): array
  * ending on the anchor; week and month show the period up to today.
  *
  * @param array<string, mixed> $period
- * @return list<array<string, float|int|string>>
+ * @return list<array{
+ *   date: string,
+ *   units: int,
+ *   revenue: float,
+ *   moving_average: float,
+ *   previous_units: int|null
+ * }>
  */
 function trends_daily_series(PDO $pdo, array $period): array
 {
@@ -316,8 +322,27 @@ function trends_daily_series(PDO $pdo, array $period): array
     $historyStart = $start->modify('-6 days');
     $map = trends_daily_map($pdo, $historyStart->format('Y-m-d'), $end->format('Y-m-d'));
 
+    $previousStart = $period['mode'] === 'day'
+        ? $start->modify('-7 days')
+        : new DateTimeImmutable($period['previous_start'], $tz);
+    $seriesDays = (int) $start->diff($end)->format('%a');
+    $previousEnd = $previousStart->modify('+' . $seriesDays . ' days');
+    $periodPreviousEnd = null;
+    if ($period['mode'] !== 'day') {
+        $periodPreviousEnd = new DateTimeImmutable($period['previous_end'], $tz);
+        if ($previousEnd > $periodPreviousEnd) {
+            $previousEnd = $periodPreviousEnd;
+        }
+    }
+    $previousMap = trends_daily_map(
+        $pdo,
+        $previousStart->format('Y-m-d'),
+        $previousEnd->format('Y-m-d')
+    );
+
     $window = [];
     $series = [];
+    $seriesIndex = 0;
     for ($day = $historyStart; $day < $end; $day = $day->modify('+1 day')) {
         $date = $day->format('Y-m-d');
         $units = $map[$date]['units'] ?? 0;
@@ -328,12 +353,20 @@ function trends_daily_series(PDO $pdo, array $period): array
         if ($day < $start) {
             continue;
         }
+        $previousDate = $previousStart->modify('+' . $seriesIndex . ' days');
+        $previousUnits = null;
+        if ($periodPreviousEnd === null || $previousDate < $periodPreviousEnd) {
+            $previousDateKey = $previousDate->format('Y-m-d');
+            $previousUnits = $previousMap[$previousDateKey]['units'] ?? 0;
+        }
         $series[] = [
             'date' => $date,
             'units' => $units,
             'revenue' => $map[$date]['revenue'] ?? 0.0,
             'moving_average' => round(array_sum($window) / count($window), 2),
+            'previous_units' => $previousUnits,
         ];
+        $seriesIndex++;
     }
 
     return $series;
