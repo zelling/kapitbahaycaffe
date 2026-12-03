@@ -2229,3 +2229,13 @@ html.app-motion-ready .app-no-motion .app-motion-owner {
   transform: none;
   transition: none;
 }
+
+/* ===== 8B-16 FIX: PILLS WRAP ON DESKTOP ===== */
+@media (min-width: 769px) {
+  main.app-owner-page .app-menu-controls .category-row {
+    flex-wrap: wrap;
+    gap: 8px;
+    overflow-x: visible;
+    overflow-y: visible;
+  }
+}
