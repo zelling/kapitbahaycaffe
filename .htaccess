@@ -3,8 +3,9 @@ Options -Indexes
 <IfModule mod_rewrite.c>
     RewriteEngine On
     RewriteRule ^(config|includes|database|docs|prototype)(/|$) - [F,L]
+    RewriteRule (^|/)\.git[^/]*(/|$) - [F,L]
 </IfModule>
 
-<FilesMatch "\.(sql|md|json|lock|gitignore)$">
+<FilesMatch "\.(sql|md|json|lock|gitignore|md5|bak|zip|log)$">
     Require all denied
 </FilesMatch>

@@ -13,5 +13,7 @@ ini_set('session.use_only_cookies', '1');
 session_set_cookie_params([
     'httponly' => true,
     'samesite' => 'Lax',
-    'secure' => false,
+    'secure' => (isset($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off')
+        || (isset($_SERVER['HTTP_X_FORWARDED_PROTO'])
+            && $_SERVER['HTTP_X_FORWARDED_PROTO'] === 'https'),
 ]);
