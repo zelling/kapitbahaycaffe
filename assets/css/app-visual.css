@@ -2264,3 +2264,16 @@ main .app-sales-menu .product-card[hidden] {
   overflow-y: auto;
   padding-right: 8px;
 }
+
+/* ===== 8B-19 DASHBOARD TABLE HEIGHT ===== */
+.app-dashboard-page .app-dashboard-table-wrap {
+  max-height: 520px;
+  overflow-y: auto;
+}
+
+.app-dashboard-page .app-dashboard-table-wrap thead th {
+  background: var(--app-color-paper);
+  position: sticky;
+  top: 0;
+  z-index: 1;
+}
