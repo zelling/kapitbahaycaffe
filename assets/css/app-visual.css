@@ -2314,3 +2314,23 @@ main .app-sales-menu .product-card[data-search-hidden] {
 .app-sales-search {
   margin-bottom: 12px;
 }
+
+/* 8B-24 CART REMOVE ICON */
+.app-sale-remove {
+  align-items: center;
+  display: inline-flex;
+  font-size: 0;
+  justify-content: center;
+  line-height: 0;
+  min-width: 44px;
+  padding: 0;
+}
+
+.app-sale-remove::before {
+  background-color: currentColor;
+  content: "";
+  height: 20px;
+  width: 20px;
+  -webkit-mask: url(../img/icon-trash.svg) center / contain no-repeat;
+  mask: url(../img/icon-trash.svg) center / contain no-repeat;
+}
