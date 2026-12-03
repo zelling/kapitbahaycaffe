@@ -2242,3 +2242,18 @@ html.app-motion-ready .app-no-motion .app-motion-owner {
 main .app-sales-menu .product-card[hidden] {
   display: none;
 }
+
+/* ===== 8B-17 DASHBOARD SPACING ===== */
+.app-dashboard-page .app-dashboard-summary .app-dashboard-card {
+  align-content: start;
+  min-height: 0;
+}
+
+.app-dashboard-page .app-dashboard-summary .app-dashboard-card strong {
+  font-size: clamp(1.5rem, 2.4vw, 2rem);
+  overflow-wrap: anywhere;
+}
+
+.app-dashboard-page .app-dashboard-pair-grid {
+  align-items: start;
+}
