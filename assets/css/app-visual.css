@@ -2257,3 +2257,10 @@ main .app-sales-menu .product-card[hidden] {
 .app-dashboard-page .app-dashboard-pair-grid {
   align-items: start;
 }
+
+/* ===== 8B-18 DASHBOARD LIST HEIGHT ===== */
+.app-dashboard-page .app-dashboard-pair-grid .app-dashboard-list {
+  max-height: 420px;
+  overflow-y: auto;
+  padding-right: 8px;
+}
