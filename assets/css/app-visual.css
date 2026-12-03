@@ -2290,3 +2290,14 @@ main .app-sales-menu .product-card[hidden] {
 .app-dashboard-page .app-sort-links {
   scroll-margin-top: 100px;
 }
+
+/* ===== 8B-22 LIST ROW PADDING ===== */
+.app-dashboard-page .app-dashboard-pair-grid .app-dashboard-list li {
+  padding-left: 12px;
+  padding-right: 12px;
+}
+
+.app-dashboard-page .app-dashboard-pair-grid .app-dashboard-list {
+  scrollbar-gutter: stable;
+  padding-right: 0;
+}
