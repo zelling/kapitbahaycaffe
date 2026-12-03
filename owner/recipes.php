@@ -610,7 +610,8 @@ require __DIR__ . '/../includes/header.php';
             <?php endif; ?>
 
             <label class="app-field"><span>Menu item <span class="app-required" aria-hidden="true">*</span></span>
-                <select name="menu_item_id" required>
+                <select name="menu_item_id" required aria-label="Menu item"
+                    <?= $edit ? 'disabled' : 'data-combo="menu"' ?>>
                     <option value="">Choose item</option>
                     <?php foreach ($menus as $menu): ?>
                         <option
@@ -621,6 +622,10 @@ require __DIR__ . '/../includes/header.php';
                         </option>
                     <?php endforeach; ?>
                 </select>
+                                <?php if ($edit): ?>
+                    <input type="hidden" name="menu_item_id"
+                        value="<?= (int) $formMenuItemId ?>">
+                <?php endif; ?>
             </label>
 
             <div class="app-recipe-rows" data-recipe-rows>
@@ -635,6 +640,8 @@ require __DIR__ . '/../includes/header.php';
                             <select
                                 name="<?= $edit ? 'ingredient_id' : 'ingredient_id[]' ?>"
                                 required
+                                aria-label="Ingredient"
+                                <?= $edit ? '' : 'data-combo="ingredient"' ?>
                             >
                                 <option value="">Choose ingredient</option>
                                 <?php foreach ($ingredients as $ingredient): ?>
@@ -756,4 +763,5 @@ require __DIR__ . '/../includes/header.php';
 </main>
 <script src="<?= e(BASE_URL) ?>/assets/js/app-modal.js" defer></script>
 <script src="<?= e(BASE_URL) ?>/assets/js/app-recipe-rows.js" defer></script>
+<script src="<?= e(BASE_URL) ?>/assets/js/select_filter.js" defer></script>
 <?php require __DIR__ . '/../includes/footer.php'; ?>

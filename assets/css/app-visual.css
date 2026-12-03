@@ -2334,3 +2334,65 @@ main .app-sales-menu .product-card[data-search-hidden] {
   -webkit-mask: url(../img/icon-trash.svg) center / contain no-repeat;
   mask: url(../img/icon-trash.svg) center / contain no-repeat;
 }
+/* 8B-26 SELECT COMBO */
+.app-combo {
+  display: block;
+  position: relative;
+}
+
+.app-field input.app-combo-input {
+  background: var(--app-color-paper);
+  border: 1px solid var(--app-color-line);
+  border-radius: 4px;
+  font: inherit;
+  min-height: 42px;
+  padding: 0 12px;
+  width: 100%;
+}
+
+.app-combo-list {
+  background: var(--app-color-paper);
+  border: 1px solid var(--app-color-line);
+  border-radius: 12px;
+  box-shadow: var(--app-shadow-card);
+  left: 0;
+  list-style: none;
+  margin: 4px 0 0;
+  max-height: 240px;
+  overflow-y: auto;
+  padding: 6px;
+  position: absolute;
+  right: 0;
+  top: 100%;
+  z-index: 20;
+}
+
+.app-combo-list[hidden] {
+  display: none;
+}
+
+.app-combo-item {
+  border-radius: 999px;
+  cursor: pointer;
+  padding: 8px 14px;
+}
+
+.app-combo-item:hover,
+.app-combo-item.app-combo-active {
+  background: #dbeafe;
+}
+
+.app-combo-native {
+  clip-path: inset(50%);
+  height: 1px;
+  opacity: 0;
+  overflow: hidden;
+  position: absolute;
+  width: 1px;
+}
+
+/* 8B-NN COMBO HIDDEN FIX */
+.app-combo .app-combo-list[hidden],
+.app-combo .app-combo-item[hidden] {
+    display: none;
+}
