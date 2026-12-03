@@ -70,6 +70,15 @@ require __DIR__ . '/../includes/header.php';
             <span class="eyebrow">ITEM TRENDS</span>
             <h3 id="app-trends-items-heading">Menu item movement<span>.</span></h3>
         </div>
+        <div id="app-trends-sort" class="app-sort-links" role="group"
+            aria-label="Sort menu item movement">
+            <button type="button" class="app-dashboard-filter app-dashboard-filter-current"
+                data-trend-sort="default" aria-pressed="true">Default</button>
+            <button type="button" class="app-dashboard-filter"
+                data-trend-sort="rising" aria-pressed="false">Rising to falling</button>
+            <button type="button" class="app-dashboard-filter"
+                data-trend-sort="falling" aria-pressed="false">Falling to rising</button>
+        </div>
         <div id="app-trends-table" class="app-dashboard-table-wrap app-trends-table-wrap">
             <table class="app-table app-owner-table">
                 <thead>

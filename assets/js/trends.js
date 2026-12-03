@@ -15,6 +15,9 @@
     const progress = document.getElementById('app-trends-progress');
     const noData = document.getElementById('app-trends-nodata');
     const chartInstances = new Map();
+    const sortGroup = document.getElementById('app-trends-sort');
+    let trendSort = 'default';
+    let trendItems = [];
 
     const text = (value) => typeof value === 'string' ? value : '';
     const number = (value) => Number.isFinite(Number(value)) ? Number(value) : 0;
@@ -66,6 +69,36 @@
         return labels[text(value)] || 'Not enough data';
     };
 
+    const sortedItems = (items, mode) => {
+        const copy = items.slice();
+        if (mode === 'default') {
+            return copy;
+        }
+
+        return copy.sort((left, right) => {
+            const leftValue = left.percent_change === null
+                ? NaN
+                : Number(left.percent_change);
+            const rightValue = right.percent_change === null
+                ? NaN
+                : Number(right.percent_change);
+            const leftValid = Number.isFinite(leftValue);
+            const rightValid = Number.isFinite(rightValue);
+
+            if (leftValid !== rightValid) {
+                return leftValid ? -1 : 1;
+            }
+            if (!leftValid) {
+                return String(left.name).localeCompare(String(right.name));
+            }
+
+            const change = mode === 'rising'
+                ? rightValue - leftValue
+                : leftValue - rightValue;
+            return change || String(left.name).localeCompare(String(right.name));
+        });
+    };
+
     const renderTable = (items) => {
         const table = document.getElementById('app-trends-table');
         const body = table ? table.querySelector('tbody') : null;
@@ -90,6 +123,29 @@
             body.appendChild(row);
         });
     };
+
+    if (sortGroup) {
+        sortGroup.addEventListener('click', (event) => {
+            const button = event.target instanceof Element
+                ? event.target.closest('[data-trend-sort]')
+                : null;
+            if (!button || !sortGroup.contains(button)) {
+                return;
+            }
+
+            const mode = button.getAttribute('data-trend-sort');
+            if (!['default', 'rising', 'falling'].includes(mode)) {
+                return;
+            }
+            trendSort = mode;
+            sortGroup.querySelectorAll('[data-trend-sort]').forEach((control) => {
+                const active = control.getAttribute('data-trend-sort') === trendSort;
+                control.classList.toggle('app-dashboard-filter-current', active);
+                control.setAttribute('aria-pressed', String(active));
+            });
+            renderTable(sortedItems(trendItems, trendSort));
+        });
+    }
 
     const renderExpected = (range) => {
         const section = document.getElementById('app-trends-expected');
@@ -196,7 +252,8 @@
         progress.hidden = !period.in_progress;
         setText(noData, 'Not enough data to compare with the previous period yet.');
         noData.hidden = Boolean(trends.enough_data);
-        renderTable(items);
+        trendItems = items;
+        renderTable(sortedItems(trendItems, trendSort));
         renderExpected(expectedRange);
         renderCharts(trends);
     };
