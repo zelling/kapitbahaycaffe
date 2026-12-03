@@ -111,7 +111,8 @@ require __DIR__ . '/../includes/header.php';
             </article>
             <article class="app-dashboard-panel">
                 <h4>Biggest item changes</h4>
-                <p class="app-dashboard-note">Top 5 up and top 5 down, by change in units.</p>
+                <p class="app-dashboard-note">Green: up. Orange: down. Top 5 each,
+                    by change in units.</p>
                 <div class="app-trends-chart-box">
                     <canvas id="app-chart-items"
                         aria-label="Top 5 rising and top 5 falling menu items"
@@ -120,7 +121,8 @@ require __DIR__ . '/../includes/header.php';
             </article>
             <article class="app-dashboard-panel">
                 <h4>Biggest ingredient changes</h4>
-                <p class="app-dashboard-note">Top 5 up and top 5 down, by percent change.</p>
+                <p class="app-dashboard-note">Green: up. Orange: down. Top 5 each,
+                    by percent change. -100% means no use this period.</p>
                 <div class="app-trends-chart-box">
                     <canvas id="app-chart-ingredients"
                         aria-label="Top 5 rising and top 5 falling ingredients by percent"

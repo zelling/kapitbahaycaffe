@@ -204,10 +204,12 @@
 
         const topChanges = (changes) => [
             ...changes.filter((item) => item.change > 0)
-                .sort((left, right) => right.change - left.change)
+                .sort((left, right) => right.change - left.change
+                    || left.name.localeCompare(right.name))
                 .slice(0, 5),
             ...changes.filter((item) => item.change < 0)
-                .sort((left, right) => left.change - right.change)
+                .sort((left, right) => left.change - right.change
+                    || left.name.localeCompare(right.name))
                 .slice(0, 5),
         ];
         const itemChanges = trends.enough_data
@@ -221,7 +223,10 @@
         const changedItems = topChanges(itemChanges);
 
         chart('app-chart-items', 'bar', {
-            labels: changedItems.map((item) => item.name),
+            labels: changedItems.map((item) => {
+                const sign = item.change > 0 ? '+' : '';
+                return `${item.name} (${sign}${item.change})`;
+            }),
             datasets: [{
                 label: 'Change in units',
                 data: changedItems.map((item) => item.change),
@@ -233,6 +238,9 @@
             }],
         }, {
             indexAxis: 'y',
+            scales: {
+                x: { title: { display: true, text: 'Change in units' } },
+            },
             plugins: {
                 legend: { display: false },
                 tooltip: {
@@ -260,7 +268,11 @@
         const changedIngredients = topChanges(ingredientChanges);
 
         chart('app-chart-ingredients', 'bar', {
-            labels: changedIngredients.map((ingredient) => ingredient.name),
+            labels: changedIngredients.map((ingredient) => {
+                const rounded = Math.round(ingredient.change).toLocaleString('en-US');
+                const sign = ingredient.change > 0 ? '+' : '';
+                return `${ingredient.name} (${sign}${rounded}%)`;
+            }),
             datasets: [{
                 label: 'Change (%)',
                 data: changedIngredients.map((ingredient) => ingredient.change),
@@ -272,6 +284,14 @@
             }],
         }, {
             indexAxis: 'y',
+            scales: {
+                x: {
+                    title: {
+                        display: true,
+                        text: 'Change vs previous period (%)',
+                    },
+                },
+            },
             plugins: {
                 legend: { display: false },
                 tooltip: {
