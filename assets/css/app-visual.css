@@ -2396,3 +2396,22 @@ main .app-sales-menu .product-card[data-search-hidden] {
 .app-combo .app-combo-item[hidden] {
     display: none;
 }
+
+@media (max-width: 700px) {
+  .app-dashboard-panel:has(> .app-trends-chart-box > #app-chart-items),
+  .app-dashboard-panel:has(> .app-trends-chart-box > #app-chart-ingredients),
+  .app-dashboard-panel:has(> .app-chart-box > #product-chart) {
+    max-width: 100%;
+    min-width: 0;
+    overflow-x: auto;
+    overflow-y: hidden;
+  }
+
+  .app-trends-chart-box:has(> #app-chart-items),
+  .app-trends-chart-box:has(> #app-chart-ingredients),
+  .app-chart-box:has(> #product-chart) {
+    max-width: none;
+    min-width: 640px;
+    width: 640px;
+  }
+}
