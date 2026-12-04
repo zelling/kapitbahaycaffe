@@ -17,6 +17,24 @@ function ingredient_go(string $message, array $query = []): never
     redirect($location);
 }
 
+// Build a URL query from the validated ingredient list state.
+function ingredient_list_query(string $q, bool $archived, int $page): string
+{
+    $query = [];
+    $q = substr(trim($q), 0, 100);
+    if ($archived) {
+        $query['archived'] = 1;
+    }
+    if ($q !== '') {
+        $query['q'] = $q;
+    }
+    if ($page > 1) {
+        $query['page'] = max(2, $page);
+    }
+
+    return http_build_query($query);
+}
+
 // Handle ingredient creation, editing, archiving, and restoration before output.
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (!verify_csrf()) {
@@ -57,6 +75,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         exit('Invalid request.');
     }
 
+    $returnListQuery = '';
+    if ($action === 'edit') {
+        $returnListQuery = ingredient_list_query(
+            (string) ($_POST['return_q'] ?? ''),
+            ($_POST['return_archived'] ?? '') === '1',
+            max(1, (int) ($_POST['return_page'] ?? 1))
+        );
+    }
+
     // Validate the form fields.
     $name = trim((string) ($_POST['name'] ?? ''));
     $unit = trim((string) ($_POST['unit'] ?? ''));
@@ -64,7 +91,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $minimum = filter_var($_POST['min_stock_level'] ?? null, FILTER_VALIDATE_FLOAT);
     if ($name === '' || $unit === '' || $stock === false || $minimum === false || $stock < 0 || $minimum < 0) {
         $_SESSION['form_error'] = 'Enter a name and unit, with stock and minimum levels of zero or more.';
-        redirect('/owner/ingredients.php' . ($id ? '?edit=' . $id : ''));
+        $queryString = $returnListQuery;
+        if ($id > 0) {
+            $queryString .= ($queryString !== '' ? '&' : '') . 'edit=' . $id;
+        }
+        redirect('/owner/ingredients.php' . ($queryString !== '' ? '?' . $queryString : ''));
     }
 
     // Reject a name that another ingredient already uses.
@@ -72,7 +103,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $statement->execute(['name' => $name, 'id' => $id]);
     if ($statement->fetch()) {
         $_SESSION['form_error'] = 'An ingredient with that name already exists.';
-        redirect('/owner/ingredients.php' . ($id ? '?edit=' . $id : ''));
+        $queryString = $returnListQuery;
+        if ($id > 0) {
+            $queryString .= ($queryString !== '' ? '&' : '') . 'edit=' . $id;
+        }
+        redirect('/owner/ingredients.php' . ($queryString !== '' ? '?' . $queryString : ''));
     }
 
     // Values shared by add and edit.
@@ -91,7 +126,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             . $timestamp_sql . ' WHERE id = :id'
         );
         $statement->execute($values + ['id' => $id]);
-        ingredient_go('Ingredient updated.');
+        $_SESSION['flash'] = 'Ingredient updated.';
+        redirect('/owner/ingredients.php' . ($returnListQuery !== '' ? '?' . $returnListQuery : ''));
     }
 
     // Add: the INSERT has no :id placeholder, so do not pass an id.
@@ -165,6 +201,9 @@ if ($clearQuery !== []) {
     $clearUrl .= '?' . http_build_query($clearQuery);
 }
 $paginationQuery = $baseQuery;
+$listQueryString = ingredient_list_query($q, $archived, $page);
+$editQueryPrefix = $listQueryString !== '' ? $listQueryString . '&' : '';
+$closeUrl = BASE_URL . '/owner/ingredients.php' . ($listQueryString !== '' ? '?' . $listQueryString : '');
 $page_title = 'Ingredients';
 $theme = 'owner';
 require __DIR__ . '/../includes/header.php';
@@ -196,13 +235,16 @@ require __DIR__ . '/../includes/header.php';
 
     <section class="app-admin-grid">
         <!-- Add / edit form -->
-        <dialog class="app-modal" id="ingredient-form-modal" aria-labelledby="ingredient-form-modal-title"<?php if ($editing || !empty($_SESSION['form_error'])): ?> data-open-on-load data-close-href="<?= e(BASE_URL . '/owner/ingredients.php' . ($archived ? '?archived=1' : '')) ?>"<?php endif; ?>>
+        <dialog class="app-modal" id="ingredient-form-modal" aria-labelledby="ingredient-form-modal-title"<?php if ($editing || !empty($_SESSION['form_error'])): ?> data-open-on-load data-close-href="<?= e($closeUrl) ?>"<?php endif; ?>>
         <button class="app-modal-close" type="button" aria-label="Close" data-modal-close>&times;</button>
         <form method="post" class="app-form-card app-owner-form">
             <input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>">
             <input type="hidden" name="action" value="<?= $editing ? 'edit' : 'add' ?>">
             <?php if ($editing): ?>
                 <input type="hidden" name="id" value="<?= (int) $editing['id'] ?>">
+                <input type="hidden" name="return_q" value="<?= e($q) ?>">
+                <input type="hidden" name="return_archived" value="<?= $archived ? '1' : '0' ?>">
+                <input type="hidden" name="return_page" value="<?= (int) $page ?>">
             <?php endif; ?>
 
             <h2 id="ingredient-form-modal-title"><?= $editing ? 'Edit ingredient' : 'Add ingredient' ?></h2>
@@ -277,7 +319,7 @@ require __DIR__ . '/../includes/header.php';
                                     </span>
                                 </td>
                                 <td>
-                                    <a class="app-table-link app-icon-button" href="?edit=<?= (int) $row['id'] ?>" aria-label="Edit" title="Edit"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/></svg><span class="app-sr-only">Edit</span></a>
+                                    <a class="app-table-link app-icon-button" href="?<?= e($editQueryPrefix) ?>edit=<?= (int) $row['id'] ?>" aria-label="Edit" title="Edit"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/></svg><span class="app-sr-only">Edit</span></a>
                                     <form method="post" class="app-inline-form"<?= !$row['is_archived'] ? ' data-archive-confirm data-archive-name="' . e($row['name']) . '"' : '' ?>>
                                         <input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>">
                                         <input type="hidden" name="id" value="<?= (int) $row['id'] ?>">
