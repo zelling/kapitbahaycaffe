@@ -260,7 +260,7 @@ require __DIR__ . '/../includes/header.php';
                 <input name="unit" required maxlength="30" value="<?= e($editing['unit'] ?? '') ?>">
             </label>
             <label class="app-field"><span>Stock quantity <span class="app-required" aria-hidden="true">*</span></span>
-                <input name="stock_qty" type="number" min="0" step="0.001" required value="<?= e((string) ($editing['stock_qty'] ?? '')) ?>">
+                <input name="stock_qty" type="number" min="0" step="0.001" required value="<?= e($editing ? number_format(max(0, round((float) ($remainingById[(int) $editing['id']]['remaining'] ?? $editing['stock_qty']), 3)), 3, '.', '') : '') ?>">
             </label>
             <label class="app-field"><span>Minimum stock level <span class="app-required" aria-hidden="true">*</span></span>
                 <input name="min_stock_level" type="number" min="0" step="0.001" required value="<?= e((string) ($editing['min_stock_level'] ?? '')) ?>">
