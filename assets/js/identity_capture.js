@@ -63,6 +63,7 @@
             stream.getTracks().forEach((track) => track.stop());
             stream = null;
         }
+        video.srcObject = null;
         guide.hidden = true;
     };
 
@@ -156,6 +157,7 @@
                 }
                 poseIndex += 1;
                 if (data.done) {
+                    stopCamera();
                     prompt.textContent = 'Photo check complete';
                     await match();
                     return;
@@ -195,5 +197,6 @@
     });
 
     window.addEventListener('resize', placeGuide);
+    window.addEventListener('pagehide', stopCamera);
     window.addEventListener('beforeunload', stopCamera);
 })();
