@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/../includes/auth.php';
 require_once __DIR__ . '/../includes/pagination.php';
+require_once __DIR__ . '/../includes/analytics.php';
 require_role('owner');
 
 // Store a success message and return to the ingredient list.
@@ -133,6 +134,10 @@ if ($q !== '') {
 }
 $statement->execute();
 $rows = $statement->fetchAll();
+$remainingById = [];
+foreach (analytics_remaining_stock($pdo, []) as $remainingRow) {
+    $remainingById[(int) $remainingRow['id']] = $remainingRow;
+}
 $archivedCount = (int) $pdo->query(
     'SELECT COUNT(*) FROM ingredients WHERE is_archived = 1'
 )->fetchColumn();
@@ -255,14 +260,20 @@ require __DIR__ . '/../includes/header.php';
                     </thead>
                     <tbody>
                         <?php foreach ($rows as $row): ?>
-                            <?php $low = (float) $row['stock_qty'] <= (float) $row['min_stock_level']; ?>
+                            <?php
+                            $ingredientId = (int) $row['id'];
+                            $remainingRow = $remainingById[$ingredientId] ?? null;
+                            $low = (float) $row['stock_qty'] <= (float) $row['min_stock_level'];
+                            $stockValue = $remainingRow['remaining'] ?? $row['stock_qty'];
+                            $stockStatus = $remainingRow['status'] ?? ($low ? 'low' : 'ok');
+                            ?>
                             <tr>
                                 <td><?= e($row['name']) ?><small><?= e($row['unit']) ?></small></td>
-                                <td class="app-number"><?= e((string) $row['stock_qty']) ?></td>
+                                <td class="app-number"><?= e((string) $stockValue) ?></td>
                                 <td class="app-number"><?= e((string) $row['min_stock_level']) ?></td>
                                 <td>
-                                    <span class="app-status-badge app-stock-badge<?= $low ? ' app-low-badge app-stock-low' : ($row['is_archived'] ? '' : ' app-stock-ok') ?>">
-                                        <?= $row['is_archived'] ? 'Archived' : ($low ? 'Low stock' : 'Healthy') ?>
+                                    <span class="app-status-badge app-stock-badge<?= $remainingRow !== null ? ' app-stock-' . e((string) $stockStatus) . ($stockStatus === 'low' ? ' app-low-badge' : '') : ($low ? ' app-low-badge app-stock-low' : ($row['is_archived'] ? '' : ' app-stock-ok')) ?>">
+                                        <?= $row['is_archived'] ? 'Archived' : ($remainingRow !== null ? e(ucfirst((string) $stockStatus)) : ($low ? 'Low stock' : 'Healthy')) ?>
                                     </span>
                                 </td>
                                 <td>
