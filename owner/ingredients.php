@@ -286,6 +286,13 @@ require __DIR__ . '/../includes/header.php';
             </div>
         </form>
 
+        <style>
+            .app-owner-ingredients .app-ingredient-stock-number {
+                text-align: right;
+                font-variant-numeric: tabular-nums;
+            }
+        </style>
+
         <!-- Stock list -->
         <section class="app-list-card app-owner-list">
             <h2><?= $archived ? 'Archived ingredients' : 'Stock list' ?></h2>
@@ -294,8 +301,8 @@ require __DIR__ . '/../includes/header.php';
                     <thead>
                         <tr>
                             <th>Ingredient</th>
-                            <th>Stock</th>
-                            <th>Minimum</th>
+                            <th class="app-ingredient-stock-number">Stock</th>
+                            <th class="app-ingredient-stock-number">Minimum</th>
                             <th>Status</th>
                             <th>Actions</th>
                         </tr>
@@ -311,8 +318,8 @@ require __DIR__ . '/../includes/header.php';
                             ?>
                             <tr>
                                 <td><?= e($row['name']) ?><small><?= e($row['unit']) ?></small></td>
-                                <td class="app-number"><?= e((string) $stockValue) ?></td>
-                                <td class="app-number"><?= e((string) $row['min_stock_level']) ?></td>
+                                <td class="app-number app-ingredient-stock-number"><?= e(number_format(max(0, (float) $stockValue), 3, '.', '')) ?></td>
+                                <td class="app-number app-ingredient-stock-number"><?= e(number_format((float) $row['min_stock_level'], 3, '.', '')) ?></td>
                                 <td>
                                     <span class="app-status-badge app-stock-badge<?= $remainingRow !== null ? ' app-stock-' . e((string) $stockStatus) . ($stockStatus === 'low' ? ' app-low-badge' : '') : ($low ? ' app-low-badge app-stock-low' : ($row['is_archived'] ? '' : ' app-stock-ok')) ?>">
                                         <?= $row['is_archived'] ? 'Archived' : ($remainingRow !== null ? e(ucfirst((string) $stockStatus)) : ($low ? 'Low stock' : 'Healthy')) ?>
